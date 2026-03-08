@@ -1,0 +1,124 @@
+---
+title: CLI Overview
+description: Command-line interface for Minecraft Creator Tools
+---
+
+The Minecraft Creator Tools CLI (`mct`) provides a powerful command-line interface for validating, creating, and managing Minecraft Bedrock Edition add-ons and projects.
+
+## Installation
+
+Install the CLI globally using npm:
+
+```bash
+npm install -g @minecraft/creator-tools
+```
+
+Or run it directly with npx:
+
+```bash
+npx @minecraft/creator-tools [command]
+```
+
+## Basic Usage
+
+```bash
+mct [command] [options]
+```
+
+## Available Commands
+
+<CardGroup cols={2}>
+  <Card title="validate" icon="check" href="/cli/validate">
+    Validate Minecraft projects and add-ons
+  </Card>
+  <Card title="create" icon="plus" href="/cli/create">
+    Create new Minecraft projects from templates
+  </Card>
+  <Card title="serve" icon="server" href="/cli/serve">
+    Run a web server for validation and dedicated server management
+  </Card>
+  <Card title="deploy" icon="upload">
+    Deploy projects to Minecraft installation folders
+  </Card>
+</CardGroup>
+
+## Global Options
+
+These options are available for most commands:
+
+<ParamField path="-i, --input-folder" type="string">
+  Path to the input folder. Defaults to current working directory.
+</ParamField>
+
+<ParamField path="-if, --input-file" type="string">
+  Path to input MCWorld, MCTemplate, MCPack, MCAddon or other zip file.
+</ParamField>
+
+<ParamField path="-o, --output-folder" type="string" default="out">
+  Path to the output folder.
+</ParamField>
+
+<ParamField path="--threads" type="number" default="8">
+  Number of worker threads to use. Use `1` for sequential processing, `>1` for parallel processing.
+</ParamField>
+
+<ParamField path="-lv, --log-verbose" type="boolean">
+  Show verbose log messages.
+</ParamField>
+
+<ParamField path="-show, --display-only" type="boolean">
+  Display messages only, without writing report files.
+</ParamField>
+
+<ParamField path="-f, --force" type="boolean">
+  Force updates and overwrite existing files.
+</ParamField>
+
+## Quick Start Examples
+
+### Validate a project
+
+```bash
+mct validate -i ./my-addon -show
+```
+
+### Create a new project
+
+```bash
+mct create
+```
+
+### Deploy to Minecraft
+
+```bash
+mct deploy mcuwp -i ./my-addon
+```
+
+## Exit Codes
+
+The CLI uses specific exit codes to indicate different types of errors:
+
+| Code | Description |
+|------|-------------|
+| `0` | Success |
+| `44` | Initialization error |
+| `53` | Internal processing error during validation |
+| `56` | Test failure |
+| `57` | Validation error |
+
+## Getting Help
+
+Display help information for any command:
+
+```bash
+mct --help
+mct [command] --help
+```
+
+## Version Information
+
+```bash
+mct version
+```
+
+Displays version, installation paths, and configuration details.

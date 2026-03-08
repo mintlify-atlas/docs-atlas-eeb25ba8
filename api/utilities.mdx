@@ -1,0 +1,647 @@
+---
+title: 'Utilities'
+description: 'Static utility functions for string manipulation, JSON processing, encoding, and Minecraft-specific operations'
+---
+
+## Overview
+
+The `Utilities` class provides a comprehensive collection of static utility methods for common operations in Minecraft Creator Tools, including string processing, JSON manipulation, UUID generation, encoding/decoding, and Minecraft-specific name formatting.
+
+## String Manipulation
+
+### humanifyMinecraftName
+
+Converts a Minecraft technical name to a human-readable format.
+
+<ParamField path="name" type="string | boolean | number" required>
+  The technical name to convert
+</ParamField>
+
+<ParamField path="doNotReverse" type="boolean" optional>
+  If true, preserves the original order (doesn't reverse namespace.name to "name namespace")
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Human-readable name
+</ResponseField>
+
+```typescript
+import { Utilities } from '@minecraft/creator-tools';
+
+const readable = Utilities.humanifyMinecraftName('minecraft:iron_sword');
+// Returns: "Iron Sword"
+
+const entity = Utilities.humanifyMinecraftName('custom:my_cool_entity');
+// Returns: "My Cool Entity custom"
+```
+
+### dehumanifyMinecraftName
+
+Converts a human-readable name to a Minecraft technical name.
+
+<ParamField path="name" type="string | boolean | number" required>
+  The human-readable name
+</ParamField>
+
+<ResponseField name="return" type="string | boolean | number">
+  Technical name with minecraft: namespace
+</ResponseField>
+
+```typescript
+const technical = Utilities.dehumanifyMinecraftName('Iron Sword');
+// Returns: "minecraft:iron_sword"
+```
+
+### javascriptifyName
+
+Converts a string to a valid JavaScript identifier.
+
+<ParamField path="name" type="string" required>
+  String to convert
+</ParamField>
+
+<ParamField path="capitalizeFirst" type="boolean" optional>
+  Whether to capitalize the first character
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Valid JavaScript identifier
+</ResponseField>
+
+```typescript
+const jsName = Utilities.javascriptifyName('My Cool Name', true);
+// Returns: "MyCoolName"
+
+const varName = Utilities.javascriptifyName('item-type:test', false);
+// Returns: "itemTypeTest"
+```
+
+### humanifyJsName
+
+Converts a JavaScript identifier to a human-readable string.
+
+<ParamField path="name" type="string | boolean | number" required>
+  JavaScript identifier
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Human-readable string
+</ResponseField>
+
+```typescript
+const readable = Utilities.humanifyJsName('myVariableName');
+// Returns: "My Variable Name"
+```
+
+### replaceAll
+
+Replaces all occurrences of a token in a string.
+
+<ParamField path="content" type="string" required>
+  String to process
+</ParamField>
+
+<ParamField path="fromToken" type="string" required>
+  Token to find
+</ParamField>
+
+<ParamField path="toToken" type="string" required>
+  Replacement token
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Processed string
+</ResponseField>
+
+```typescript
+const result = Utilities.replaceAll(
+  'hello world, world!',
+  'world',
+  'universe'
+);
+// Returns: "hello universe, universe!"
+```
+
+## JSON Processing
+
+### fixJsonContent
+
+Fixes common JSON issues like comments and trailing commas.
+
+<ParamField path="jsonString" type="string" required>
+  JSON string to fix
+</ParamField>
+
+<ParamField path="options" type="object" optional>
+  Options object with `whitespace` and `trailingCommas` boolean flags
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Fixed JSON string
+</ResponseField>
+
+```typescript
+const fixed = Utilities.fixJsonContent(`{
+  // Comment
+  "name": "value",
+  "array": [1, 2, 3,]
+}`);
+// Returns valid JSON without comments and trailing commas
+```
+
+### consistentStringify
+
+Stringifies an object with consistent property ordering.
+
+<ParamField path="value" type="any" required>
+  Object to stringify
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Consistently formatted JSON string
+</ResponseField>
+
+```typescript
+const json = Utilities.consistentStringify({
+  z: 3,
+  a: 1,
+  m: 2
+});
+// Properties are always in the same order
+```
+
+### parseJson
+
+Safely parses a JSON string.
+
+<ParamField path="jsonString" type="string" required>
+  JSON string to parse
+</ParamField>
+
+<ResponseField name="return" type="object | undefined">
+  Parsed object, or undefined on error
+</ResponseField>
+
+```typescript
+const obj = Utilities.parseJson('{"name": "value"}');
+if (obj) {
+  console.log(obj);
+}
+```
+
+### getJsonObject
+
+Parses JSON with automatic comment/comma fixing.
+
+<ParamField path="contents" type="string" required>
+  JSON string (may contain comments)
+</ParamField>
+
+<ResponseField name="return" type="any | undefined">
+  Parsed object, or undefined on error
+</ResponseField>
+
+```typescript
+const obj = Utilities.getJsonObject(`{
+  // This is a comment
+  "name": "value"
+}`);
+```
+
+## UUID Generation
+
+### createUuid
+
+Generates a random UUID v4.
+
+<ResponseField name="return" type="string">
+  UUID string (e.g., "550e8400-e29b-41d4-a716-446655440000")
+</ResponseField>
+
+```typescript
+const uuid = Utilities.createUuid();
+// Returns: "550e8400-e29b-41d4-a716-446655440000"
+```
+
+### canonicalizeUuid
+
+Normalizes a UUID to lowercase and trimmed.
+
+<ParamField path="uuidString" type="string" required>
+  UUID to normalize
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Normalized UUID
+</ResponseField>
+
+```typescript
+const uuid = Utilities.canonicalizeUuid(' 550E8400-E29B-41D4-A716-446655440000 ');
+// Returns: "550e8400-e29b-41d4-a716-446655440000"
+```
+
+### uuidEqual
+
+Compares two UUIDs for equality (case-insensitive).
+
+<ParamField path="uuidStringA" type="string" required>
+  First UUID
+</ParamField>
+
+<ParamField path="uuidStringB" type="string" required>
+  Second UUID
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  True if UUIDs are equal
+</ResponseField>
+
+```typescript
+const equal = Utilities.uuidEqual(
+  '550E8400-E29B-41D4-A716-446655440000',
+  '550e8400-e29b-41d4-a716-446655440000'
+);
+// Returns: true
+```
+
+## Encoding and Conversion
+
+### uint8ArrayToBase64
+
+Converts a Uint8Array to base64 string.
+
+<ParamField path="bytes" type="Uint8Array" required>
+  Byte array to convert
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Base64-encoded string
+</ResponseField>
+
+```typescript
+const bytes = new Uint8Array([72, 101, 108, 108, 111]);
+const base64 = Utilities.uint8ArrayToBase64(bytes);
+// Returns base64-encoded "Hello"
+```
+
+### base64ToUint8Array
+
+Converts a base64 string to Uint8Array.
+
+<ParamField path="base64buffer" type="string" required>
+  Base64-encoded string
+</ParamField>
+
+<ResponseField name="return" type="Uint8Array">
+  Decoded byte array
+</ResponseField>
+
+```typescript
+const bytes = Utilities.base64ToUint8Array('SGVsbG8=');
+// Returns Uint8Array representing "Hello"
+```
+
+### readStringUTF8
+
+Reads a UTF-8 encoded string from a DataView.
+
+<ParamField path="buf" type="DataView" required>
+  Buffer containing the string
+</ParamField>
+
+<ParamField path="byteOffset" type="number" required>
+  Offset to start reading from
+</ParamField>
+
+<ParamField path="bytesToRead" type="number" required>
+  Number of bytes to read
+</ParamField>
+
+<ResponseField name="return" type="{ str: string, byteLength: number }">
+  Object with the decoded string and bytes read
+</ResponseField>
+
+```typescript
+const result = Utilities.readStringUTF8(dataView, 0, 10);
+console.log(result.str);
+```
+
+## Date and Time
+
+### getDateStr
+
+Formats a date as a compact string (YYYYMMDDHHmmss).
+
+<ParamField path="date" type="Date" required>
+  Date to format
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Formatted date string
+</ResponseField>
+
+```typescript
+const dateStr = Utilities.getDateStr(new Date('2024-03-15T10:30:00'));
+// Returns: "20240315103000"
+```
+
+### getDateFromStr
+
+Parses a compact date string (YYYYMMDDHHmmss).
+
+<ParamField path="dateStr" type="string" required>
+  Date string to parse
+</ParamField>
+
+<ResponseField name="return" type="Date">
+  Parsed Date object
+</ResponseField>
+
+```typescript
+const date = Utilities.getDateFromStr('20240315103000');
+// Returns: Date object for 2024-03-15 10:30:00
+```
+
+### getFriendlySummaryHoursMinutes
+
+Formats a date as friendly time (HH:MM 12-hour format).
+
+<ParamField path="date" type="Date | null" required>
+  Date to format
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Formatted time string
+</ResponseField>
+
+```typescript
+const time = Utilities.getFriendlySummaryHoursMinutes(new Date());
+// Returns: "10:30" (in 12-hour format)
+```
+
+## Validation
+
+### isNumeric
+
+Checks if a string contains only numeric characters.
+
+<ParamField path="candidate" type="string" required>
+  String to check
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  True if numeric
+</ResponseField>
+
+```typescript
+Utilities.isNumeric('123.45'); // true
+Utilities.isNumeric('abc');    // false
+```
+
+### isAlphaNumeric
+
+Checks if a string contains only alphanumeric characters.
+
+<ParamField path="candidate" type="string" required>
+  String to check
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  True if alphanumeric
+</ResponseField>
+
+```typescript
+Utilities.isAlphaNumeric('abc123'); // true
+Utilities.isAlphaNumeric('abc-123'); // false
+```
+
+### isValidUuid
+
+Checks if a string is a valid UUID format.
+
+<ParamField path="uuidString" type="string" required>
+  String to validate
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  True if valid UUID
+</ResponseField>
+
+```typescript
+const valid = Utilities.isValidUuid('550e8400-e29b-41d4-a716-446655440000');
+// Returns: true
+```
+
+## String Formatting
+
+### ensureEndsWithSlash
+
+Ensures a path ends with a forward slash.
+
+<ParamField path="pathSegment" type="string" required>
+  Path to process
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Path with trailing slash
+</ResponseField>
+
+```typescript
+const path = Utilities.ensureEndsWithSlash('my/path');
+// Returns: "my/path/"
+```
+
+### ensureStartsWithSlash
+
+Ensures a path starts with a forward slash.
+
+<ParamField path="pathSegment" type="string" required>
+  Path to process
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Path with leading slash
+</ResponseField>
+
+```typescript
+const path = Utilities.ensureStartsWithSlash('my/path');
+// Returns: "/my/path"
+```
+
+### frontPadToLength
+
+Pads a value to a specific length with a character.
+
+<ParamField path="val" type="string | number" required>
+  Value to pad
+</ParamField>
+
+<ParamField path="length" type="number" required>
+  Target length
+</ParamField>
+
+<ParamField path="pad" type="string" required>
+  Padding character
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Padded string
+</ResponseField>
+
+```typescript
+const padded = Utilities.frontPadToLength(42, 5, '0');
+// Returns: "00042"
+```
+
+### trimEllipsis
+
+Truncates a string and adds ellipsis if too long.
+
+<ParamField path="text" type="string" required>
+  Text to truncate
+</ParamField>
+
+<ParamField path="length" type="number" required>
+  Maximum length
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Truncated text with ellipsis if needed
+</ResponseField>
+
+```typescript
+const short = Utilities.trimEllipsis('This is a very long text', 15);
+// Returns: "This is a ver…"
+```
+
+## Random Generation
+
+### createRandomId
+
+Generates a random alphanumeric ID.
+
+<ParamField path="length" type="number" required>
+  Length of the ID
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Random ID string
+</ResponseField>
+
+```typescript
+const id = Utilities.createRandomId(8);
+// Returns something like: "aB3xK9mZ"
+```
+
+### createRandomLowerId
+
+Generates a random lowercase alphanumeric ID.
+
+<ParamField path="length" type="number" required>
+  Length of the ID
+</ParamField>
+
+<ResponseField name="return" type="string">
+  Random lowercase ID
+</ResponseField>
+
+```typescript
+const id = Utilities.createRandomLowerId(8);
+// Returns something like: "ab3xk9mz"
+```
+
+## Usage Examples
+
+### Processing Minecraft Names
+
+```typescript
+import { Utilities } from '@minecraft/creator-tools';
+
+// Convert technical names to readable
+const items = [
+  'minecraft:diamond_sword',
+  'custom:my_custom_entity',
+  'minecraft:redstone_wire'
+];
+
+for (const item of items) {
+  console.log(Utilities.humanifyMinecraftName(item));
+}
+// Output:
+// Diamond Sword
+// My Custom Entity custom
+// Redstone Wire
+```
+
+### Safe JSON Processing
+
+```typescript
+// Handle JSON with comments
+const jsonWithComments = `{
+  // This is a comment
+  "format_version": "1.20.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "custom:mob" // inline comment
+    }
+  }
+}`;
+
+const obj = Utilities.getJsonObject(jsonWithComments);
+if (obj) {
+  console.log('Parsed successfully:', obj);
+}
+```
+
+### Working with UUIDs
+
+```typescript
+// Generate and compare UUIDs
+const newId = Utilities.createUuid();
+const existingId = '550e8400-e29b-41d4-a716-446655440000';
+
+if (Utilities.isValidUuid(newId)) {
+  console.log('Valid UUID:', newId);
+}
+
+if (Utilities.uuidEqual(existingId, existingId.toUpperCase())) {
+  console.log('UUIDs match (case-insensitive)');
+}
+```
+
+### String Formatting
+
+```typescript
+// Create safe identifiers
+const userInput = 'My Cool Entity!';
+const identifier = Utilities.javascriptifyName(userInput, false);
+// Result: "myCoolEntity"
+
+// Format dates
+const timestamp = Utilities.getDateStr(new Date());
+console.log(`Backup_${timestamp}.zip`);
+```
+
+## Constants
+
+### MAX_JSON_SAFE_INTEGER
+
+```typescript
+const MAX_JSON_SAFE_INTEGER = 2_000_000_000;
+```
+
+Maximum safe integer for .NET Int32 compatibility in JSON.
+
+### MIN_JSON_SAFE_INTEGER
+
+```typescript
+const MIN_JSON_SAFE_INTEGER = -2_000_000_000;
+```
+
+Minimum safe integer for .NET Int32 compatibility in JSON.
+
+## See Also
+
+- [CreatorTools](/api/creator-tools) - Main application class
+- [Project](/api/project) - Project management
+- [ProjectItem](/api/project-item) - File management

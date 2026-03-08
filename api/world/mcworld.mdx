@@ -1,0 +1,412 @@
+---
+title: MCWorld
+description: Main class for loading and manipulating Minecraft Bedrock world data
+---
+
+The `MCWorld` class provides comprehensive access to Minecraft Bedrock world files (.mcworld), including level data, chunks, entities, and pack references.
+
+## Constructor
+
+The constructor is private. Use static factory methods to create instances.
+
+## Static Methods
+
+<ParamField path="MCWorld.ensureMCWorldOnFolder" type="(folder: IFolder, project?: Project, handler?: IEventHandler<MCWorld, MCWorld>) => Promise<MCWorld | undefined>">
+  Creates or retrieves an MCWorld instance from a folder.
+  
+  ```typescript
+  const world = await MCWorld.ensureMCWorldOnFolder(worldFolder, project);
+  ```
+</ParamField>
+
+<ParamField path="MCWorld.ensureOnFile" type="(file: IFile, project?: Project, handler?: IEventHandler<MCWorld, MCWorld>) => Promise<MCWorld | undefined>">
+  Creates or retrieves an MCWorld instance from a .mcworld file.
+  
+  ```typescript
+  const world = await MCWorld.ensureOnFile(mcworldFile, project);
+  ```
+</ParamField>
+
+<ParamField path="MCWorld.ensureOnItem" type="(projectItem: ProjectItem) => Promise<MCWorld | undefined>">
+  Creates or retrieves an MCWorld instance from a project item.
+  
+  ```typescript
+  const world = await MCWorld.ensureOnItem(projectItem);
+  ```
+</ParamField>
+
+## Properties
+
+<ParamField path="name" type="string">
+  World name from levelname.txt or level.dat.
+  
+  ```typescript
+  console.log(world.name); // "My World"
+  world.name = "New Name";
+  ```
+</ParamField>
+
+<ParamField path="levelData" type="WorldLevelDat | undefined">
+  Level.dat data containing world settings, spawn location, and game rules.
+  
+  ```typescript
+  const spawn = world.levelData?.spawnX;
+  ```
+</ParamField>
+
+<ParamField path="chunks" type="Map<number, Map<number, Map<number, WorldChunk>>>">
+  Nested map structure: dimension -> X -> Z -> WorldChunk.
+  
+  ```typescript
+  const overworldChunks = world.chunks.get(0); // Overworld dimension
+  const chunk = world.chunks.get(0)?.get(5)?.get(10); // Chunk at (5, 10)
+  ```
+</ParamField>
+
+<ParamField path="chunkCount" type="number">
+  Total number of chunks loaded in this world.
+  
+  ```typescript
+  console.log(`World has ${world.chunkCount} chunks`);
+  ```
+</ParamField>
+
+<ParamField path="levelDb" type="LevelDb | undefined">
+  LevelDB database containing world data.
+</ParamField>
+
+<ParamField path="spawnX" type="number | undefined">
+  X coordinate of world spawn point.
+</ParamField>
+
+<ParamField path="spawnY" type="number | undefined">
+  Y coordinate of world spawn point.
+</ParamField>
+
+<ParamField path="spawnZ" type="number | undefined">
+  Z coordinate of world spawn point.
+</ParamField>
+
+<ParamField path="minX" type="number | undefined">
+  Minimum X coordinate (in blocks) of loaded chunks.
+</ParamField>
+
+<ParamField path="maxX" type="number | undefined">
+  Maximum X coordinate (in blocks) of loaded chunks.
+</ParamField>
+
+<ParamField path="minZ" type="number | undefined">
+  Minimum Z coordinate (in blocks) of loaded chunks.
+</ParamField>
+
+<ParamField path="maxZ" type="number | undefined">
+  Maximum Z coordinate (in blocks) of loaded chunks.
+</ParamField>
+
+<ParamField path="worldBehaviorPacks" type="IPackRegistration[] | undefined">
+  Behavior packs attached to this world.
+</ParamField>
+
+<ParamField path="worldResourcePacks" type="IPackRegistration[] | undefined">
+  Resource packs attached to this world.
+</ParamField>
+
+<ParamField path="actorsById" type="{ [identifier: string]: ActorItem }">
+  Map of actors/entities by their unique identifier.
+</ParamField>
+
+## Loading Methods
+
+<ParamField path="loadMetaFiles" type="(force?: boolean) => Promise<void>">
+  Loads world metadata files (level.dat, pack references, manifest).
+  
+  ```typescript
+  await world.loadMetaFiles();
+  ```
+</ParamField>
+
+<ParamField path="loadLevelDb" type="(force?: boolean, options?: IWorldProcessingOptions) => Promise<boolean>">
+  Loads the LevelDB database and parses chunk data.
+  
+  ```typescript
+  await world.loadLevelDb(false, {
+    maxNumberOfRecordsToProcess: 100000,
+    progressCallback: (phase, current, total) => {
+      console.log(`${phase}: ${current}/${total}`);
+    }
+  });
+  ```
+</ParamField>
+
+<ParamField path="loadFromLevelDb" type="(levelDb: LevelDb, options?: IWorldProcessingOptions) => Promise<boolean>">
+  Loads world data from an existing LevelDb instance.
+</ParamField>
+
+## Chunk Iteration
+
+<ParamField path="forEachChunk" type="(processor: (chunk: WorldChunk, x: number, z: number, dimension: number) => Promise<void>, options?: ForEachChunkOptions) => Promise<void>">
+  Iterates over all chunks with optional memory optimization.
+  
+  ```typescript
+  await world.forEachChunk(
+    async (chunk, x, z, dimension) => {
+      console.log(`Processing chunk at (${x}, ${z}) in dimension ${dimension}`);
+      // Process chunk data
+    },
+    {
+      clearCacheAfterProcess: true, // Free memory after each chunk
+      dimensionFilter: 0, // Only process overworld
+      progressCallback: async (processed, total) => {
+        console.log(`Processed ${processed}/${total} chunks`);
+      }
+    }
+  );
+  ```
+  
+  **Options:**
+  - `clearCacheAfterProcess`: Clears parsed data but keeps raw bytes (can re-parse)
+  - `clearAllAfterProcess`: Clears all data including raw bytes (cannot re-parse)
+  - `dimensionFilter`: Only process chunks in specific dimension (0=overworld, 1=nether, 2=end)
+  - `progressCallback`: Called periodically with progress updates
+</ParamField>
+
+## Memory Management
+
+<ParamField path="clearAllChunkCaches" type="() => void">
+  Clears parsed chunk data while preserving raw data for re-parsing.
+  
+  ```typescript
+  world.clearAllChunkCaches();
+  ```
+</ParamField>
+
+<ParamField path="clearLevelDbData" type="() => void">
+  Clears raw LevelDB data to free memory. Cannot reload after this.
+  
+  ```typescript
+  world.clearLevelDbData();
+  ```
+</ParamField>
+
+<ParamField path="clearAllChunkData" type="() => void">
+  Clears all chunk data. Cannot access chunks after this.
+  
+  ```typescript
+  world.clearAllChunkData();
+  ```
+</ParamField>
+
+## Block Access
+
+<ParamField path="getBlock" type="(blockLocation: BlockLocation, dim?: number) => Block">
+  Retrieves a block at the given location.
+  
+  ```typescript
+  const block = world.getBlock(new BlockLocation(100, 64, 200));
+  console.log(block.typeName); // "minecraft:stone"
+  ```
+</ParamField>
+
+<ParamField path="getTopBlock" type="(x: number, z: number, dim?: number) => Block | undefined">
+  Gets the topmost non-air block at coordinates.
+  
+  ```typescript
+  const topBlock = world.getTopBlock(100, 200);
+  ```
+</ParamField>
+
+<ParamField path="getTopBlockY" type="(x: number, z: number, dim?: number) => number | undefined">
+  Gets the Y coordinate of the topmost block.
+  
+  ```typescript
+  const height = world.getTopBlockY(100, 200);
+  ```
+</ParamField>
+
+## Pack Management
+
+<ParamField path="ensureBehaviorPack" type="(packId: string, version: number[], packName: string, packPriority?: number) => boolean">
+  Adds a behavior pack reference to the world.
+  
+  ```typescript
+  world.ensureBehaviorPack(
+    "550bbdd8-f6df-4d45-bc34-e8d6e2a15b8b",
+    [1, 0, 0],
+    "My Behavior Pack"
+  );
+  ```
+</ParamField>
+
+<ParamField path="ensureResourcePack" type="(packId: string, version: number[], packName: string, packPriority?: number) => boolean">
+  Adds a resource pack reference to the world.
+  
+  ```typescript
+  world.ensureResourcePack(
+    "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    [1, 0, 0],
+    "My Resource Pack"
+  );
+  ```
+</ParamField>
+
+<ParamField path="getBehaviorPack" type="(packId: string) => IPackRegistration | undefined">
+  Retrieves a behavior pack registration by UUID.
+</ParamField>
+
+<ParamField path="getResourcePack" type="(packId: string) => IPackRegistration | undefined">
+  Retrieves a resource pack registration by UUID.
+</ParamField>
+
+## Saving
+
+<ParamField path="save" type="() => Promise<void>">
+  Saves all world metadata and settings.
+  
+  ```typescript
+  world.name = "Updated World Name";
+  world.spawnX = 0;
+  world.spawnY = 100;
+  world.spawnZ = 0;
+  await world.save();
+  ```
+</ParamField>
+
+<ParamField path="getBytes" type="() => Promise<Uint8Array | undefined>">
+  Gets the world as a byte array (.mcworld format).
+  
+  ```typescript
+  const bytes = await world.getBytes();
+  // Save bytes to file
+  ```
+</ParamField>
+
+<ParamField path="syncFolderTo" type="(folder: IFolder) => Promise<void>">
+  Syncs world contents to a target folder.
+  
+  ```typescript
+  await world.syncFolderTo(targetFolder);
+  ```
+</ParamField>
+
+## Events
+
+<ParamField path="onLoaded" type="IEvent<MCWorld, MCWorld>">
+  Fired when world metadata is loaded.
+  
+  ```typescript
+  world.onLoaded.subscribe((sender, world) => {
+    console.log(`World ${world.name} loaded`);
+  });
+  ```
+</ParamField>
+
+<ParamField path="onDataLoaded" type="IEvent<MCWorld, MCWorld>">
+  Fired when chunk data is fully loaded.
+  
+  ```typescript
+  world.onDataLoaded.subscribe((sender, world) => {
+    console.log(`Loaded ${world.chunkCount} chunks`);
+  });
+  ```
+</ParamField>
+
+<ParamField path="onChunkUpdated" type="IEvent<MCWorld, WorldChunk>">
+  Fired when a chunk is updated (e.g., newer data replaces old).
+  
+  ```typescript
+  world.onChunkUpdated.subscribe((sender, chunk) => {
+    console.log(`Chunk updated at (${chunk.x}, ${chunk.z})`);
+  });
+  ```
+</ParamField>
+
+## Experiments
+
+<ParamField path="betaApisExperiment" type="boolean">
+  Whether Beta APIs experiment is enabled.
+  
+  ```typescript
+  world.betaApisExperiment = true;
+  ```
+</ParamField>
+
+<ParamField path="deferredTechnicalPreviewExperiment" type="boolean">
+  Whether Deferred Technical Preview experiment is enabled.
+</ParamField>
+
+<ParamField path="dataDrivenItemsExperiment" type="boolean">
+  Whether Data Driven Items experiment is enabled.
+</ParamField>
+
+## Example: Loading and Analyzing a World
+
+```typescript
+import { MCWorld } from '@minecraft/creator-tools';
+
+async function analyzeWorld(worldFile: IFile) {
+  // Load the world
+  const world = await MCWorld.ensureOnFile(worldFile);
+  if (!world) {
+    console.error('Failed to load world');
+    return;
+  }
+  
+  // Load chunk data with progress tracking
+  await world.loadLevelDb(false, {
+    progressCallback: (phase, current, total) => {
+      console.log(`${phase}: ${Math.round(current/total*100)}%`);
+    }
+  });
+  
+  console.log(`World: ${world.name}`);
+  console.log(`Chunks: ${world.chunkCount}`);
+  console.log(`Bounds: (${world.minX}, ${world.minZ}) to (${world.maxX}, ${world.maxZ})`);
+  console.log(`Spawn: (${world.spawnX}, ${world.spawnY}, ${world.spawnZ})`);
+  
+  // Analyze block types
+  const blockCounts = new Map<string, number>();
+  
+  await world.forEachChunk(
+    async (chunk) => {
+      const types = chunk.countBlockTypes();
+      for (const [type, count] of types) {
+        blockCounts.set(type, (blockCounts.get(type) || 0) + count);
+      }
+    },
+    { clearCacheAfterProcess: true }
+  );
+  
+  console.log('Top 10 blocks:');
+  const sorted = [...blockCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10);
+  for (const [type, count] of sorted) {
+    console.log(`  ${type}: ${count.toLocaleString()}`);
+  }
+  
+  // Free memory
+  world.clearLevelDbData();
+}
+```
+
+## Types
+
+```typescript
+interface IWorldProcessingOptions {
+  maxNumberOfRecordsToProcess?: number;
+  progressCallback?: (phase: string, current: number, total: number) => void;
+}
+
+interface IRegion {
+  minX: number;
+  minZ: number;
+  maxX: number;
+  maxZ: number;
+}
+
+interface IPackRegistration {
+  pack_id: string;
+  version: number[];
+  priority?: number;
+}
+```

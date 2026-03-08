@@ -1,0 +1,567 @@
+---
+title: 'ProjectItem'
+description: 'Represents an individual file or folder within a Minecraft project'
+---
+
+## Overview
+
+The `ProjectItem` class represents a single file or folder within a Minecraft project. It provides methods for loading, saving, and managing file content, as well as tracking relationships between items.
+
+## Constructor
+
+Creates a new ProjectItem instance.
+
+<ParamField path="parent" type="Project" required>
+  Parent project
+</ParamField>
+
+<ParamField path="incomingData" type="IProjectItemData" optional>
+  Existing item data to initialize from
+</ParamField>
+
+```typescript
+import { ProjectItem } from '@minecraft/creator-tools';
+
+const item = new ProjectItem(project, itemData);
+```
+
+## Properties
+
+### project
+
+<ResponseField name="project" type="Project">
+  The parent project containing this item
+</ResponseField>
+
+### itemType
+
+<ResponseField name="itemType" type="ProjectItemType">
+  Type of the item (e.g., entityTypeBehavior, blockTypeDefinition)
+</ResponseField>
+
+### name
+
+<ResponseField name="name" type="string">
+  Display name of the item
+</ResponseField>
+
+### projectPath
+
+<ResponseField name="projectPath" type="string | null | undefined">
+  Path relative to the project root
+</ResponseField>
+
+### storageType
+
+<ResponseField name="storageType" type="ProjectItemStorageType">
+  Storage type (singleFile or folder)
+</ResponseField>
+
+### defaultFile
+
+<ResponseField name="defaultFile" type="IFile | null">
+  The primary file for this item (for singleFile storage)
+</ResponseField>
+
+### primaryFile
+
+<ResponseField name="primaryFile" type="IFile | null">
+  The most important file for this item (considers variants)
+</ResponseField>
+
+### defaultFolder
+
+<ResponseField name="defaultFolder" type="IFolder | null">
+  The folder for this item (for folder storage)
+</ResponseField>
+
+### isContentLoaded
+
+<ResponseField name="isContentLoaded" type="boolean">
+  Whether the item's content has been loaded
+</ResponseField>
+
+### needsSave
+
+<ResponseField name="needsSave" type="boolean">
+  Whether the item has unsaved changes
+</ResponseField>
+
+### tags
+
+<ResponseField name="tags" type="string[]">
+  Array of tags associated with this item
+</ResponseField>
+
+### parentItems
+
+<ResponseField name="parentItems" type="ProjectItemRelationship[] | undefined">
+  Items that reference this item
+</ResponseField>
+
+### childItems
+
+<ResponseField name="childItems" type="ProjectItemRelationship[] | undefined">
+  Items referenced by this item
+</ResponseField>
+
+### errorStatus
+
+<ResponseField name="errorStatus" type="ProjectItemErrorStatus | undefined">
+  Error status if the item failed to load
+</ResponseField>
+
+### errorMessage
+
+<ResponseField name="errorMessage" type="string | undefined">
+  Error message if the item failed to load
+</ResponseField>
+
+### editPreference
+
+<ResponseField name="editPreference" type="ProjectItemEditPreference">
+  Edit preference for this specific item
+</ResponseField>
+
+## Methods
+
+### loadContent
+
+Loads the item's content from storage.
+
+<ResponseField name="return" type="Promise<boolean>">
+  True if successful
+</ResponseField>
+
+```typescript
+await item.loadContent();
+```
+
+### saveContent
+
+Saves the item's content to storage.
+
+```typescript
+await item.saveContent();
+```
+
+### ensureStorage
+
+Ensures the item's storage (file or folder) is initialized.
+
+```typescript
+await item.ensureStorage();
+```
+
+### ensureFileStorage
+
+Ensures the item's file storage is initialized (for singleFile items).
+
+<ResponseField name="return" type="Promise<IFile | null>">
+  The initialized file
+</ResponseField>
+
+```typescript
+const file = await item.ensureFileStorage();
+```
+
+### loadFolder
+
+Loads the item's folder and contents (for folder items).
+
+<ResponseField name="return" type="Promise<IFolder | undefined>">
+  The loaded folder
+</ResponseField>
+
+```typescript
+const folder = await item.loadFolder();
+```
+
+### getStringContent
+
+Gets the item's content as a string.
+
+<ResponseField name="return" type="Promise<string | undefined>">
+  The content as a string, or undefined if not text
+</ResponseField>
+
+```typescript
+const content = await item.getStringContent();
+```
+
+### getJsonObject
+
+Parses the item's content as JSON.
+
+<ResponseField name="return" type="Promise<object | undefined>">
+  The parsed JSON object
+</ResponseField>
+
+```typescript
+const json = await item.getJsonObject();
+if (json) {
+  console.log(json);
+}
+```
+
+### getContentAsJson
+
+Gets the item's content as a parsed JSON object.
+
+<ResponseField name="return" type="Promise<any | null>">
+  The parsed JSON
+</ResponseField>
+
+```typescript
+const data = await item.getContentAsJson();
+```
+
+### rename
+
+Renames the item's file.
+
+<ParamField path="newFileBaseName" type="string" required>
+  New base name (without extension)
+</ParamField>
+
+```typescript
+await item.rename('new_name');
+```
+
+### deleteItem
+
+Deletes the item and its file from the project.
+
+```typescript
+await item.deleteItem();
+```
+
+### getManager
+
+Gets the manager object for this item (e.g., EntityTypeDefinition).
+
+<ResponseField name="return" type="Promise<any | undefined>">
+  The manager object
+</ResponseField>
+
+```typescript
+const manager = await item.getManager();
+```
+
+### prepareToSave
+
+Prepares the item for saving (runs auto-generation, etc.).
+
+```typescript
+await item.prepareToSave();
+```
+
+### hasTag
+
+Checks if the item has a specific tag.
+
+<ParamField path="name" type="string" required>
+  Tag name to check
+</ParamField>
+
+<ResponseField name="return" type="boolean">
+  True if the tag exists
+</ResponseField>
+
+```typescript
+if (item.hasTag('autogenerated')) {
+  console.log('This file is auto-generated');
+}
+```
+
+### ensureTag
+
+Adds a tag to the item if it doesn't already exist.
+
+<ParamField path="name" type="string" required>
+  Tag name to add
+</ParamField>
+
+```typescript
+item.ensureTag('custom');
+```
+
+### addChildItem
+
+Adds a child item relationship (this item references another).
+
+<ParamField path="childItem" type="ProjectItem" required>
+  The child item
+</ParamField>
+
+```typescript
+item.addChildItem(textureItem);
+```
+
+### addParentItem
+
+Adds a parent item relationship (another item references this one).
+
+<ParamField path="parentItem" type="ProjectItem" required>
+  The parent item
+</ParamField>
+
+```typescript
+item.addParentItem(entityItem);
+```
+
+### ensureDependencies
+
+Calculates and updates the item's dependencies.
+
+```typescript
+await item.ensureDependencies();
+```
+
+### getPack
+
+Gets the pack (behavior or resource pack) containing this item.
+
+<ResponseField name="return" type="Promise<Pack | undefined>">
+  The containing pack
+</ResponseField>
+
+```typescript
+const pack = await item.getPack();
+if (pack) {
+  console.log(`Item is in pack: ${pack.name}`);
+}
+```
+
+### getPackRelativePath
+
+Gets the path relative to the containing pack.
+
+<ResponseField name="return" type="Promise<string | undefined>">
+  Pack-relative path
+</ResponseField>
+
+```typescript
+const packPath = await item.getPackRelativePath();
+// e.g., "entities/pig.json"
+```
+
+### invalidateContentProcessedState
+
+Marks the item's content as needing reprocessing.
+
+```typescript
+item.invalidateContentProcessedState();
+```
+
+## Variants
+
+### getVariant
+
+Gets a specific variant of the item (for multi-version files).
+
+<ParamField path="variantName" type="string" required>
+  Variant label (e.g., "1.20.0", "preview")
+</ParamField>
+
+<ResponseField name="return" type="ProjectItemVariant | undefined">
+  The variant, or undefined if not found
+</ResponseField>
+
+```typescript
+const variant = item.getVariant('1.20.0');
+```
+
+### ensureVariant
+
+Gets or creates a variant.
+
+<ParamField path="label" type="string" required>
+  Variant label
+</ParamField>
+
+<ResponseField name="return" type="ProjectItemVariant">
+  The variant
+</ResponseField>
+
+```typescript
+const variant = item.ensureVariant('preview');
+```
+
+### getVariantList
+
+Gets all variants for this item.
+
+<ResponseField name="return" type="ProjectItemVariant[]">
+  Array of variants
+</ResponseField>
+
+```typescript
+const variants = item.getVariantList();
+for (const variant of variants) {
+  console.log(variant.label);
+}
+```
+
+## Events
+
+### onPropertyChanged
+
+Fired when a property changes.
+
+```typescript
+item.onPropertyChanged.subscribe((itm, propertyName) => {
+  console.log(`Property changed: ${propertyName}`);
+});
+```
+
+### onLoaded
+
+Fired when the item finishes loading.
+
+```typescript
+item.onLoaded.subscribe((itm) => {
+  console.log('Item loaded');
+});
+```
+
+### onFileRetrieved
+
+Fired when the item's file is retrieved.
+
+```typescript
+item.onFileRetrieved.subscribe((itm, file) => {
+  console.log(`File retrieved: ${file.name}`);
+});
+```
+
+### onFolderRetrieved
+
+Fired when the item's folder is retrieved.
+
+```typescript
+item.onFolderRetrieved.subscribe((itm, folder) => {
+  console.log(`Folder retrieved: ${folder.name}`);
+});
+```
+
+## Types
+
+### ProjectItemType
+
+```typescript
+enum ProjectItemType {
+  unknown = 0,
+  entityTypeBehavior = 1,
+  entityTypeResource = 2,
+  blockTypeDefinition = 3,
+  itemTypeDefinition = 4,
+  behaviorPackManifestJson = 10,
+  resourcePackManifestJson = 11,
+  js = 20,
+  ts = 21,
+  json = 30,
+  // ... many more types
+}
+```
+
+### ProjectItemStorageType
+
+```typescript
+enum ProjectItemStorageType {
+  singleFile = 0,
+  folder = 1
+}
+```
+
+### ProjectItemEditPreference
+
+```typescript
+enum ProjectItemEditPreference {
+  projectDefault = 0,
+  forceRaw = 1,
+  summarized = 2
+}
+```
+
+### ProjectItemCreationType
+
+```typescript
+enum ProjectItemCreationType {
+  normal = 0,
+  generated = 1,
+  inferred = 2
+}
+```
+
+## Usage Examples
+
+### Working with Entity Files
+
+```typescript
+// Get entity behavior items
+const entities = project.getItemsByType(
+  ProjectItemType.entityTypeBehavior
+);
+
+for (const entity of entities) {
+  await entity.loadContent();
+  const json = await entity.getJsonObject();
+  
+  if (json) {
+    console.log(`Entity: ${entity.name}`);
+  }
+}
+```
+
+### Creating and Saving a New File
+
+```typescript
+const item = project.ensureItemByProjectPath(
+  '/behavior_packs/my_pack/entities/custom.json',
+  ProjectItemStorageType.singleFile,
+  'custom.json',
+  ProjectItemType.entityTypeBehavior
+);
+
+await item.ensureFileStorage();
+
+if (item.defaultFile) {
+  item.defaultFile.setContent(JSON.stringify({
+    "format_version": "1.20.0",
+    "minecraft:entity": {
+      "description": {
+        "identifier": "custom:entity"
+      }
+    }
+  }, null, 2));
+  
+  await item.saveContent();
+}
+```
+
+### Tracking Dependencies
+
+```typescript
+await item.ensureDependencies();
+
+if (item.childItems) {
+  console.log('This item uses:');
+  for (const rel of item.childItems) {
+    console.log(`  - ${rel.childItem.name}`);
+  }
+}
+
+if (item.parentItems) {
+  console.log('This item is used by:');
+  for (const rel of item.parentItems) {
+    console.log(`  - ${rel.parentItem.name}`);
+  }
+}
+```
+
+## See Also
+
+- [Project](/api/project) - Parent project management
+- [CreatorTools](/api/creator-tools) - Main application class
+- [Utilities](/api/utilities) - Helper functions

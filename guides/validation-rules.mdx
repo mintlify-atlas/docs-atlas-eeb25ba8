@@ -1,0 +1,496 @@
+---
+title: Validation Rules
+description: Guide to validation rules, info generators, and automated project updates
+---
+
+Minecraft Creator Tools includes a comprehensive validation system that can identify issues, provide warnings, and automatically fix common problems in your add-ons and worlds.
+
+## Validation Architecture
+
+The validation system is built around **Info Generators** that scan projects and produce **Info Items**:
+
+```
+ProjectInfoSet
+  ├── Info Generators (Validators)
+  │   ├── Generate Info Items
+  │   └── Optional: Provide Updaters
+  └── Info Items (Results)
+      ├── Errors
+      ├── Warnings
+      ├── Recommendations
+      └── Informational
+```
+
+Reference: `app/src/info/ProjectInfoSet.ts:1`
+
+## Info Generators
+
+Info generators implement the `IProjectInfoGenerator` interface and scan projects for specific issues.
+
+### Generator Types
+
+<CardGroup cols={2}>
+  <Card title="Project Generators" icon="folder-tree">
+    Scan entire projects (all files)
+    
+    Interface: `IProjectInfoGenerator`
+  </Card>
+  
+  <Card title="Item Generators" icon="file">
+    Scan individual ProjectItems
+    
+    Interface: `IProjectItemInfoGenerator`
+  </Card>
+  
+  <Card title="File Generators" icon="file-code">
+    Scan individual files
+    
+    Interface: `IProjectFileInfoGenerator`
+  </Card>
+</CardGroup>
+
+### Built-in Generators
+
+The framework includes many built-in validators:
+
+<AccordionGroup>
+  <Accordion title="SchemaItemInfoGenerator">
+    Validates JSON files against their schemas.
+    
+    **What it checks:**
+    - JSON structure matches schema definitions
+    - Required properties are present
+    - Data types are correct
+    
+    **Example output:**
+    ```
+    Warning: JSON structure error
+    (format_version) must be a string
+    ```
+    
+    Reference: `app/src/info/SchemaItemInfoGenerator.ts:1`
+  </Accordion>
+  
+  <Accordion title="ScriptModuleManager">
+    Ensures script modules are up to date.
+    
+    **What it checks:**
+    - Module versions in manifest.json
+    - Package.json dependencies
+    - Beta API module versions
+    
+    **Can update:**
+    - Outdated module versions
+    - Package.json dependencies
+    
+    Reference: `app/src/manager/ScriptModuleManager.ts:1`
+  </Accordion>
+  
+  <Accordion title="BaseGameVersionManager">
+    Scans for outdated base game versions.
+    
+    **What it checks:**
+    - World template base_game_version
+    - Comparison with latest Minecraft release
+    
+    **Can update:**
+    - base_game_version to latest
+    
+    Reference: `app/src/manager/BaseGameVersionManager.ts:1`
+  </Accordion>
+  
+  <Accordion title="BehaviorPackEntityTypeManager">
+    Validates behavior pack entity type files.
+    
+    **What it checks:**
+    - Entity format_version is current
+    - Entity structure is valid
+    
+    **Future capabilities:**
+    - Smart format version upgrades
+    - Semantic compatibility maintenance
+  </Accordion>
+  
+  <Accordion title="CheckManifestGenerator">
+    Validates manifest.json files.
+    
+    **What it checks:**
+    - Required manifest fields
+    - Valid UUIDs
+    - Version format
+    - Dependencies
+  </Accordion>
+  
+  <Accordion title="CheckForbiddenFiles">
+    Checks for files that shouldn't be in add-ons.
+    
+    **What it checks:**
+    - Build artifacts (node_modules, dist, lib)
+    - Development files (.env, *.mjs)
+    - Configuration files (package-lock.json)
+    
+    Reference: `app/src/info/projectGenerators/CheckForbiddenFiles.ts`
+  </Accordion>
+</AccordionGroup>
+
+## Info Items
+
+Validation results are returned as `ProjectInfoItem` objects:
+
+### Item Types
+
+```typescript
+enum InfoItemType {
+  error,                    // Must be fixed
+  warning,                  // Should be fixed
+  recommendation,           // Consider fixing
+  info,                     // Informational only
+  testCompleteFail,        // Test failed
+  testCompleteSuccess,     // Test passed
+  internalProcessingError  // Validator error
+}
+```
+
+### Info Item Structure
+
+```typescript
+interface ProjectInfoItem {
+  itemType: InfoItemType;
+  generatorId: string;      // Which generator produced this
+  topicId: number;          // Specific issue type
+  message: string;          // Human-readable message
+  projectItem?: ProjectItem; // Related file/item
+  data?: string;            // Additional context
+  feature?: string;         // Feature identifier
+}
+```
+
+## Running Validation
+
+### Basic Validation
+
+<Steps>
+  <Step title="Create a ProjectInfoSet">
+    Choose a validation suite:
+    
+    ```typescript
+    import { ProjectInfoSuite } from "./IProjectInfoData";
+    
+    const infoSet = new ProjectInfoSet(
+      project,
+      ProjectInfoSuite.defaultInDevelopment
+    );
+    ```
+  </Step>
+  
+  <Step title="Generate validation results">
+    Run the validators:
+    
+    ```typescript
+    await infoSet.generateForProject();
+    ```
+  </Step>
+  
+  <Step title="Process results">
+    Check for errors and warnings:
+    
+    ```typescript
+    const errorCount = infoSet.errorAndFailCount;
+    const warningCount = infoSet.errorFailWarnCount - errorCount;
+    
+    for (const item of infoSet.items) {
+      if (item.itemType === InfoItemType.error) {
+        console.error(item.message);
+      }
+    }
+    ```
+  </Step>
+</Steps>
+
+### Validation Suites
+
+Different validation suites for different scenarios:
+
+<CardGroup cols={2}>
+  <Card title="defaultInDevelopment">
+    All validators except cooperative add-on and sharing checks.
+    
+    **Use for:** Local development
+  </Card>
+  
+  <Card title="cooperativeAddOn">
+    Validates add-ons for marketplace submission.
+    
+    **Use for:** Marketplace preparation
+  </Card>
+  
+  <Card title="sharing">
+    Checks for sharing compatibility.
+    
+    **Use for:** Community sharing
+  </Card>
+  
+  <Card title="sharingStrict">
+    Stricter sharing validation.
+    
+    **Use for:** Wide distribution
+  </Card>
+</CardGroup>
+
+## Managers: Generators + Updaters
+
+A **Manager** is an info generator that can also fix issues it finds:
+
+```
+Manager = Info Generator + Updater
+```
+
+### Example: ScriptModuleManager
+
+<CodeGroup>
+```typescript Detection
+// ScriptModuleManager detects outdated modules
+const items = await manager.generate(project, contentIndex);
+
+// Returns info items like:
+// "Behavior pack dependency on 1.5.0 at @minecraft/server"
+// "Latest version is 1.8.0"
+```
+
+```typescript Update
+// Can automatically update to latest
+const result = await manager.update(project, ["SCRIPTMODULE"]);
+
+if (result.resultType === UpdateResultType.updated) {
+  console.log("Modules updated successfully");
+}
+```
+</CodeGroup>
+
+### Creating a Custom Manager
+
+```typescript
+import IProjectInfoGenerator from "./IProjectInfoGenerator";
+import IProjectUpdater from "../updates/IProjectUpdater";
+
+export default class MyCustomManager 
+  implements IProjectInfoGenerator, IProjectUpdater {
+  
+  id = "MYCUSTOM";
+  title = "My Custom Validator";
+  
+  // Validation logic
+  async generate(project: Project, contentIndex: ContentIndex) {
+    const items: ProjectInfoItem[] = [];
+    
+    // Scan project for issues
+    const itemsCopy = project.getItemsCopy();
+    for (const item of itemsCopy) {
+      if (/* issue found */) {
+        items.push(new ProjectInfoItem(
+          InfoItemType.error,
+          this.id,
+          100,
+          "Issue description",
+          item
+        ));
+      }
+    }
+    
+    return items;
+  }
+  
+  // Update logic
+  async update(project: Project, updateIds: string[]) {
+    if (!updateIds.includes(this.id)) {
+      return new ProjectUpdateResult(UpdateResultType.notApplicable);
+    }
+    
+    // Fix the issues
+    // ...
+    
+    return new ProjectUpdateResult(UpdateResultType.updated);
+  }
+  
+  getTopicData(topicId: number) {
+    return { title: "Topic description" };
+  }
+  
+  summarize(info: any, infoSet: ProjectInfoSet) {}
+}
+```
+
+## Automated Updates
+
+The `ProjectUpdateRunner` orchestrates automated fixes:
+
+```typescript
+import ProjectUpdateRunner from "../updates/ProjectUpdateRunner";
+
+const runner = new ProjectUpdateRunner(project);
+
+// Update specific components
+await runner.updateProject(["SCRIPTMODULE", "BASEGAMEVER"]);
+
+// Or update everything
+await runner.updateProject();
+```
+
+### Update Flow
+
+<Steps>
+  <Step title="Detection">
+    Info generators identify issues
+  </Step>
+  
+  <Step title="User Decision">
+    User chooses which updates to apply
+  </Step>
+  
+  <Step title="Application">
+    Updaters modify project files
+  </Step>
+  
+  <Step title="Verification">
+    Re-run validation to confirm fixes
+  </Step>
+</Steps>
+
+## Practical Examples
+
+### Example 1: Validate Before Export
+
+```typescript
+async function validateAndExport(project: Project) {
+  // Run validation
+  const infoSet = new ProjectInfoSet(
+    project,
+    ProjectInfoSuite.cooperativeAddOn
+  );
+  await infoSet.generateForProject();
+  
+  // Check for blocking errors
+  if (infoSet.errorAndFailCount > 0) {
+    console.error(`Found ${infoSet.errorAndFailCount} errors`);
+    
+    for (const item of infoSet.items) {
+      if (item.itemType === InfoItemType.error) {
+        console.error(`  ${item.message}`);
+        if (item.projectItem) {
+          console.error(`    in ${item.projectItem.storagePath}`);
+        }
+      }
+    }
+    
+    return false;
+  }
+  
+  // Export if validation passed
+  await ProjectExporter.generateMCAddonAsZip(carto, project, true);
+  return true;
+}
+```
+
+### Example 2: Auto-fix Common Issues
+
+```typescript
+async function autoFixProject(project: Project) {
+  const runner = new ProjectUpdateRunner(project);
+  
+  // Update outdated modules
+  const result = await runner.updateProject(["SCRIPTMODULE"]);
+  
+  if (result.resultType === UpdateResultType.updated) {
+    console.log("Updated script modules to latest versions");
+    await project.save();
+  }
+}
+```
+
+### Example 3: Custom Validation Report
+
+```typescript
+async function generateReport(project: Project) {
+  const infoSet = new ProjectInfoSet(
+    project,
+    ProjectInfoSuite.defaultInDevelopment
+  );
+  await infoSet.generateForProject();
+  
+  // Group by type
+  const byType = {
+    errors: [] as ProjectInfoItem[],
+    warnings: [] as ProjectInfoItem[],
+    info: [] as ProjectInfoItem[]
+  };
+  
+  for (const item of infoSet.items) {
+    if (item.itemType === InfoItemType.error) {
+      byType.errors.push(item);
+    } else if (item.itemType === InfoItemType.warning) {
+      byType.warnings.push(item);
+    } else {
+      byType.info.push(item);
+    }
+  }
+  
+  // Generate CSV report
+  const csv = [ProjectInfoSet.CommonCsvHeader];
+  for (const item of infoSet.items) {
+    csv.push(item.toCsvString());
+  }
+  
+  return csv.join('\n');
+}
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Run validation frequently" icon="rotate">
+    Validate during development to catch issues early.
+  </Card>
+  
+  <Card title="Use appropriate suites" icon="layer-group">
+    Choose the right validation suite for your use case.
+  </Card>
+  
+  <Card title="Handle errors gracefully" icon="shield-check">
+    Always check for validation errors before operations.
+  </Card>
+  
+  <Card title="Keep modules updated" icon="arrow-up">
+    Use managers to keep dependencies current.
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Validation takes too long">
+    Some validators are expensive. Consider:
+    - Using specific validation suites instead of all
+    - Excluding certain tests with `_excludeTests`
+    - Running validation in background workers
+  </Accordion>
+  
+  <Accordion title="False positives">
+    If a validator reports incorrect issues:
+    - Check that project files are loaded (`await item.loadContent()`)
+    - Ensure schemas are up to date
+    - Review the specific generator implementation
+  </Accordion>
+  
+  <Accordion title="Updates fail to apply">
+    If automated updates don't work:
+    - Check file permissions
+    - Ensure project is saved after updates
+    - Verify the updater supports your file structure
+  </Accordion>
+</AccordionGroup>
+
+## Related Resources
+
+- [Project Structure](/guides/project-structure) - Understanding the project model
+- [Testing Locally](/guides/testing-locally) - Testing with local servers
+- [Packaging Add-ons](/guides/packaging-addons) - Export validation

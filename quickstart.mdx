@@ -1,80 +1,375 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quick Start
+description: Get up and running with Minecraft Creator Tools in minutes
 ---
 
-## Get started in three steps
+This guide will help you start using Minecraft Creator Tools to validate and create Minecraft Bedrock add-ons.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+Before you begin, ensure you have:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+<Steps>
+  <Step title="Install Node.js">
+    Download and install the latest LTS version from [nodejs.org](https://nodejs.org/)
+  </Step>
+  
+  <Step title="Verify Installation">
+    Confirm Node.js and npm are installed:
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
+    ```bash
+    node --version
+    npm --version
+    ```
+  </Step>
+</Steps>
+
+## Your First Command
+
+The easiest way to get started is using `npx` to run Minecraft Creator Tools without installation:
+
+```bash
+npx mct
+```
+
+This displays help information and available commands:
+
+```bash
+┌─────┐
+│ ▄ ▄ │ Minecraft Creator Tools (preview) command line
+│ ┏▀┓ │ See https://mctools.dev/ for more info.
+└─────┘
+```
+
+## Validate an Existing Project
+
+One of the most powerful features is project validation. Let's validate an add-on:
+
+<Steps>
+  <Step title="Navigate to Your Project">
+    Open a terminal and navigate to your Minecraft add-on folder:
     
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
+    ```bash
+    cd /path/to/your/minecraft-addon
+    ```
+  </Step>
+  
+  <Step title="Run Validation">
+    Validate your project and display results in the terminal:
     
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash
+    npx mct validate -i . -show
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    <Note>
+      - `-i .` specifies the current directory as input
+      - `-show` displays results in the terminal instead of creating report files
+    </Note>
+  </Step>
+  
+  <Step title="Review Results">
+    The validator will analyze your project and report:
+    - Schema validation errors
+    - Missing or incorrect file references
+    - Best practice violations
+    - Compatibility issues
+  </Step>
+</Steps>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+### Validation Examples
 
-### Step 3: Go live
+<CodeGroup>
+```bash Basic Validation
+# Validate current folder, show results in terminal
+npx mct validate -i . -show
+```
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+```bash Strict Addon Validation
+# Use the 'addon' suite for strict validation
+npx mct validate addon -i ./my-addon -show
+```
 
-## Next steps
+```bash Validate MCAddon File
+# Validate a packaged .mcaddon file
+npx mct validate addon -if ./packages/my-addon.mcaddon -show
+```
 
-Now that you have your docs running, explore these key features:
+```bash Verbose Output
+# Display verbose logging for debugging
+npx mct validate -i . -show --log-verbose
+```
+
+```bash Output to Files
+# Generate validation reports in the 'out' folder
+npx mct validate -i ./my-project -o ./validation-results
+```
+</CodeGroup>
+
+### Validation Suites
+
+Choose different validation levels based on your needs:
+
+| Suite | Description |
+|-------|-------------|
+| `main` | Default suite - runs most validation tests |
+| `addon` | Strict validation for marketplace add-ons |
+| `all` | Comprehensive validation with all available tests |
+| `currentplatform` | Platform-specific validation |
+
+## Create a New Project
+
+Create a new Minecraft project with an interactive wizard:
+
+<Steps>
+  <Step title="Run Create Command">
+    Start the interactive project creator:
+    
+    ```bash
+    npx mct create
+    ```
+  </Step>
+  
+  <Step title="Answer Prompts">
+    The wizard will ask you:
+    - Project name
+    - Project template (behavior pack, resource pack, world, etc.)
+    - Creator name
+    - Project description
+  </Step>
+  
+  <Step title="Project Generated">
+    Your new project will be created with:
+    - Proper folder structure
+    - Manifest files with unique UUIDs
+    - Basic template files
+    - Configuration ready for development
+  </Step>
+</Steps>
+
+### Non-Interactive Creation
+
+You can also provide all parameters upfront:
+
+```bash
+npx mct create "My Awesome Addon" "addon" "YourName" "A cool new addon"
+```
+
+## View Project Information
+
+Display detailed information about a project:
+
+```bash
+npx mct info -i ./my-addon
+```
+
+This shows:
+- Project type and structure
+- Pack manifests and metadata
+- Dependencies and references
+- File counts and statistics
+
+## Common Workflows
+
+<Tabs>
+  <Tab title="Validate & Fix">
+    <Steps>
+      <Step title="Initial Validation">
+        ```bash
+        npx mct validate -i ./my-addon -show
+        ```
+      </Step>
+      
+      <Step title="Review Issues">
+        Check reported errors and warnings in the output
+      </Step>
+      
+      <Step title="Make Fixes">
+        Edit your files to resolve issues
+      </Step>
+      
+      <Step title="Re-validate">
+        ```bash
+        npx mct validate -i ./my-addon -show
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="Deploy to Minecraft">
+    <Steps>
+      <Step title="Validate First">
+        ```bash
+        npx mct validate -i ./my-addon -show
+        ```
+      </Step>
+      
+      <Step title="Deploy to Minecraft">
+        ```bash
+        npx mct deploy mcpreview -i ./my-addon
+        ```
+        
+        <Note>
+          - `mcpreview` deploys to Minecraft Preview
+          - `mcuwp` deploys to Minecraft Bedrock (retail)
+        </Note>
+      </Step>
+      
+      <Step title="Test in Game">
+        Launch Minecraft and test your add-on
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="New Project Setup">
+    <Steps>
+      <Step title="Create Project">
+        ```bash
+        npx mct create
+        ```
+      </Step>
+      
+      <Step title="Navigate to Project">
+        ```bash
+        cd ./my-new-project
+        ```
+      </Step>
+      
+      <Step title="Validate Structure">
+        ```bash
+        npx mct validate -i . -show
+        ```
+      </Step>
+      
+      <Step title="Start Development">
+        Begin editing your behavior packs, resource packs, and scripts
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Understanding Output
+
+### Validation Results
+
+When you run validation with `-show`, you'll see output organized by:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Errors" icon="circle-xmark" color="#ef4444">
+    Critical issues that will prevent your add-on from working
+  </Card>
+  
+  <Card title="Warnings" icon="triangle-exclamation" color="#f59e0b">
+    Potential issues or best practice violations
+  </Card>
+  
+  <Card title="Info" icon="circle-info" color="#3b82f6">
+    Informational messages about your project
+  </Card>
+  
+  <Card title="Success" icon="circle-check" color="#10b981">
+    Validation passed with no issues
+  </Card>
 </CardGroup>
 
+### File Output
+
+Without `-show`, validation creates report files in the output folder:
+
+```
+out/
+├── validation-report.json    # Machine-readable results
+├── validation-report.html    # Human-readable report
+└── project-info.json         # Project metadata
+```
+
+## Helpful Options
+
+<CardGroup cols={2}>
+  <Card title="Input Folder" icon="folder">
+    ```bash
+    -i, --input-folder <path>
+    ```
+    Specify the project folder to process
+  </Card>
+  
+  <Card title="Output Folder" icon="folder-open">
+    ```bash
+    -o, --output-folder <path>
+    ```
+    Where to write reports (default: `out`)
+  </Card>
+  
+  <Card title="Display Only" icon="eye">
+    ```bash
+    -show, --display-only
+    ```
+    Show results in terminal, don't create files
+  </Card>
+  
+  <Card title="Verbose Logging" icon="terminal">
+    ```bash
+    -lv, --log-verbose
+    ```
+    Display detailed logging information
+  </Card>
+</CardGroup>
+
+## Tips for Success
+
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  **Start with validation**: Before making changes to an existing project, run validation to establish a baseline.
 </Note>
+
+<Tip>
+  **Use `-show` during development**: Get immediate feedback without creating report files.
+</Tip>
+
+<Warning>
+  **Always validate before packaging**: Ensure your add-on passes validation before distributing to avoid issues for users.
+</Warning>
+
+## Next Steps
+
+Now that you're familiar with the basics:
+
+<CardGroup cols={2}>
+  <Card title="CLI Reference" icon="terminal" href="/cli/overview">
+    Explore all available commands and options
+  </Card>
+  
+  <Card title="Validation Guide" icon="check" href="/guides/validation-rules">
+    Deep dive into validation suites and fixing errors
+  </Card>
+  
+  <Card title="Project Structure" icon="folder-tree" href="/guides/project-structure">
+    Learn about Minecraft add-on project organization
+  </Card>
+  
+  <Card title="Web App" icon="globe" href="https://mctools.dev">
+    Try the web-based version for visual editing
+  </Card>
+</CardGroup>
+
+## Getting Help
+
+<CardGroup cols={2}>
+  <Card title="Command Help" icon="question">
+    Get help for any command:
+    ```bash
+    npx mct --help
+    npx mct validate --help
+    ```
+  </Card>
+  
+  <Card title="Report Issues" icon="bug" href="https://aka.ms/mctbugs">
+    Found a bug? Report it on GitHub
+  </Card>
+  
+  <Card title="Documentation" icon="book" href="https://learn.microsoft.com/minecraft/creator/documents/mctoolsoverview">
+    Official Microsoft documentation
+  </Card>
+  
+  <Card title="License" icon="file-contract" href="https://aka.ms/mctlicense">
+    View the MIT license
+  </Card>
+</CardGroup>

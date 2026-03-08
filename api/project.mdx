@@ -1,0 +1,517 @@
+---
+title: 'Project'
+description: 'Represents a Minecraft add-on or world project with behavior packs, resource packs, and scripts'
+---
+
+## Overview
+
+The `Project` class represents a complete Minecraft add-on or world project. It manages project items (files), packs, metadata, and provides methods for building, validating, and deploying projects.
+
+## Constructor
+
+Creates a new Project instance.
+
+<ParamField path="creatorTools" type="CreatorTools" required>
+  Parent CreatorTools instance
+</ParamField>
+
+<ParamField path="name" type="string" required>
+  Project name
+</ParamField>
+
+<ParamField path="preferencesFile" type="IFile | null" required>
+  File for storing project preferences
+</ParamField>
+
+<ParamField path="sanitizeName" type="boolean" optional>
+  Whether to sanitize the project name
+</ParamField>
+
+```typescript
+import { Project } from '@minecraft/creator-tools';
+
+const project = new Project(
+  creatorTools,
+  'My Add-on',
+  prefsFile,
+  true
+);
+```
+
+## Properties
+
+### name
+
+<ResponseField name="name" type="string">
+  The project's name
+</ResponseField>
+
+### title
+
+<ResponseField name="title" type="string">
+  Display title for the project (defaults to name if not set)
+</ResponseField>
+
+### description
+
+<ResponseField name="description" type="string">
+  Project description
+</ResponseField>
+
+### creator
+
+<ResponseField name="creator" type="string | undefined">
+  Creator/author name
+</ResponseField>
+
+### shortName
+
+<ResponseField name="shortName" type="string | undefined">
+  Short identifier for the project
+</ResponseField>
+
+### effectiveShortName
+
+<ResponseField name="effectiveShortName" type="string">
+  Computed short name from creator and project name
+</ResponseField>
+
+### focus
+
+<ResponseField name="focus" type="ProjectFocus">
+  Project focus type (general, world, gameplay, etc.)
+</ResponseField>
+
+### items
+
+<ResponseField name="items" type="ProjectItem[]">
+  Array of all files and folders in the project
+</ResponseField>
+
+### packs
+
+<ResponseField name="packs" type="Pack[]">
+  Array of behavior and resource packs
+</ResponseField>
+
+### projectFolder
+
+<ResponseField name="projectFolder" type="IFolder | null">
+  Root folder containing project files
+</ResponseField>
+
+### defaultBehaviorPackFolder
+
+<ResponseField name="defaultBehaviorPackFolder" type="IFolder | null">
+  Default behavior pack folder
+</ResponseField>
+
+### defaultResourcePackFolder
+
+<ResponseField name="defaultResourcePackFolder" type="IFolder | null">
+  Default resource pack folder
+</ResponseField>
+
+### preferredScriptLanguage
+
+<ResponseField name="preferredScriptLanguage" type="ProjectScriptLanguage">
+  Preferred language for scripts (TypeScript or JavaScript)
+</ResponseField>
+
+### defaultNamespace
+
+<ResponseField name="defaultNamespace" type="string | undefined">
+  Default namespace for project identifiers
+</ResponseField>
+
+### effectiveDefaultNamespace
+
+<ResponseField name="effectiveDefaultNamespace" type="string">
+  Computed default namespace (uses shortName if not set)
+</ResponseField>
+
+### versionMajor
+
+<ResponseField name="versionMajor" type="number | undefined">
+  Major version number
+</ResponseField>
+
+### versionMinor
+
+<ResponseField name="versionMinor" type="number | undefined">
+  Minor version number
+</ResponseField>
+
+### versionPatch
+
+<ResponseField name="versionPatch" type="number | undefined">
+  Patch version number
+</ResponseField>
+
+### versionAsString
+
+<ResponseField name="versionAsString" type="string">
+  Version as a formatted string (e.g., "1.0.0")
+</ResponseField>
+
+### defaultBehaviorPackUniqueId
+
+<ResponseField name="defaultBehaviorPackUniqueId" type="string">
+  UUID for the default behavior pack
+</ResponseField>
+
+### defaultResourcePackUniqueId
+
+<ResponseField name="defaultResourcePackUniqueId" type="string">
+  UUID for the default resource pack
+</ResponseField>
+
+### editPreference
+
+<ResponseField name="editPreference" type="ProjectEditPreference">
+  Edit preference for this project (raw, summarized, or editors)
+</ResponseField>
+
+### showHiddenItems
+
+<ResponseField name="showHiddenItems" type="boolean">
+  Whether to show hidden files
+</ResponseField>
+
+## Methods
+
+### ensureProjectFolder
+
+Ensures the project folder exists and is loaded.
+
+<ResponseField name="return" type="Promise<IFolder>">
+  The project's root folder
+</ResponseField>
+
+```typescript
+const folder = await project.ensureProjectFolder();
+```
+
+### ensureInflated
+
+Ensures all project data structures are loaded and ready.
+
+```typescript
+await project.ensureInflated();
+```
+
+### inferProjectItemsFromFiles
+
+Scans the project folder and creates ProjectItems for all files.
+
+<ParamField path="force" type="boolean" optional>
+  Force re-scan even if already scanned
+</ParamField>
+
+<ParamField path="processingCallback" type="(area: string) => void" optional>
+  Callback for progress updates
+</ParamField>
+
+```typescript
+await project.inferProjectItemsFromFiles(false, (area) => {
+  console.log(`Processing: ${area}`);
+});
+```
+
+### save
+
+Saves the project preferences and metadata.
+
+```typescript
+await project.save();
+```
+
+### getItemsByType
+
+Gets all project items of a specific type.
+
+<ParamField path="itemType" type="ProjectItemType" required>
+  The type of items to retrieve
+</ParamField>
+
+<ResponseField name="return" type="ProjectItem[]">
+  Array of matching items
+</ResponseField>
+
+```typescript
+const entities = project.getItemsByType(
+  ProjectItemType.entityTypeBehavior
+);
+```
+
+### getItemByProjectPath
+
+Finds a project item by its path.
+
+<ParamField path="projectPath" type="string" required>
+  Path relative to project root
+</ParamField>
+
+<ResponseField name="return" type="ProjectItem | undefined">
+  The matching item, or undefined if not found
+</ResponseField>
+
+```typescript
+const item = project.getItemByProjectPath(
+  '/behavior_packs/my_pack/manifest.json'
+);
+```
+
+### ensureItemByProjectPath
+
+Gets or creates a project item at the specified path.
+
+<ParamField path="projectPath" type="string" required>
+  Path relative to project root
+</ParamField>
+
+<ParamField path="storageType" type="ProjectItemStorageType" required>
+  Storage type (singleFile or folder)
+</ParamField>
+
+<ParamField path="name" type="string" required>
+  Item name
+</ParamField>
+
+<ParamField path="itemType" type="ProjectItemType" required>
+  Type of item
+</ParamField>
+
+<ResponseField name="return" type="ProjectItem">
+  The found or created item
+</ResponseField>
+
+```typescript
+const manifest = project.ensureItemByProjectPath(
+  '/behavior_packs/my_pack/manifest.json',
+  ProjectItemStorageType.singleFile,
+  'manifest.json',
+  ProjectItemType.behaviorPackManifestJson
+);
+```
+
+### removeItem
+
+Removes a project item from the project.
+
+<ParamField path="item" type="ProjectItem" required>
+  The item to remove
+</ParamField>
+
+```typescript
+project.removeItem(oldItem);
+```
+
+### ensureDefaultBehaviorPackFolder
+
+Ensures a default behavior pack folder exists.
+
+<ResponseField name="return" type="Promise<IFolder>">
+  The behavior pack folder
+</ResponseField>
+
+```typescript
+const bpFolder = await project.ensureDefaultBehaviorPackFolder();
+```
+
+### ensureDefaultResourcePackFolder
+
+Ensures a default resource pack folder exists.
+
+<ResponseField name="return" type="Promise<IFolder>">
+  The resource pack folder
+</ResponseField>
+
+```typescript
+const rpFolder = await project.ensureDefaultResourcePackFolder();
+```
+
+### ensureBehaviorPackScriptsFolder
+
+Ensures a scripts folder exists in the behavior pack.
+
+<ResponseField name="return" type="Promise<IFolder>">
+  The scripts folder
+</ResponseField>
+
+```typescript
+const scriptsFolder = await project.ensureBehaviorPackScriptsFolder();
+```
+
+### updateContentsModified
+
+Updates the last modified timestamp for the project.
+
+```typescript
+project.updateContentsModified();
+```
+
+### hasScript
+
+Checks if the project contains any script files.
+
+<ResponseField name="return" type="Promise<boolean>">
+  True if scripts are present
+</ResponseField>
+
+```typescript
+const hasScripts = await project.hasScript();
+```
+
+### getBehaviorPackCount
+
+Gets the number of behavior packs in the project.
+
+<ResponseField name="return" type="number">
+  Number of behavior packs
+</ResponseField>
+
+```typescript
+const bpCount = project.getBehaviorPackCount();
+```
+
+### getResourcePackCount
+
+Gets the number of resource packs in the project.
+
+<ResponseField name="return" type="number">
+  Number of resource packs
+</ResponseField>
+
+```typescript
+const rpCount = project.getResourcePackCount();
+```
+
+### ensureInfoSetGenerated
+
+Generates project information and validation data.
+
+<ResponseField name="return" type="Promise<ProjectInfoSet>">
+  The generated info set
+</ResponseField>
+
+```typescript
+const infoSet = await project.ensureInfoSetGenerated();
+```
+
+### applyUpdate
+
+Applies a project update/migration.
+
+<ParamField path="update" type="IProjectUpdater" required>
+  The update to apply
+</ParamField>
+
+<ResponseField name="return" type="Promise<ProjectUpdateResult>">
+  Result of the update
+</ResponseField>
+
+```typescript
+const result = await project.applyUpdate(updater);
+```
+
+## Events
+
+### onPropertyChanged
+
+Fired when a project property changes.
+
+```typescript
+project.onPropertyChanged.subscribe((proj, propertyName) => {
+  console.log(`Property changed: ${propertyName}`);
+});
+```
+
+### onLoaded
+
+Fired when the project finishes loading.
+
+```typescript
+project.onLoaded.subscribe((proj) => {
+  console.log('Project loaded');
+});
+```
+
+### onSaved
+
+Fired when the project is saved.
+
+```typescript
+project.onSaved.subscribe((proj) => {
+  console.log('Project saved');
+});
+```
+
+### onItemAdded
+
+Fired when a new item is added to the project.
+
+```typescript
+project.onItemAdded.subscribe((proj, item) => {
+  console.log(`Item added: ${item.name}`);
+});
+```
+
+### onItemRemoved
+
+Fired when an item is removed from the project.
+
+```typescript
+project.onItemRemoved.subscribe((proj, item) => {
+  console.log(`Item removed: ${item.name}`);
+});
+```
+
+### onItemChanged
+
+Fired when a project item changes.
+
+```typescript
+project.onItemChanged.subscribe((proj, item) => {
+  console.log(`Item changed: ${item.name}`);
+});
+```
+
+## Types
+
+### ProjectFocus
+
+```typescript
+enum ProjectFocus {
+  general = 0,
+  world = 1,
+  gameplay = 2,
+  editor = 3
+}
+```
+
+### ProjectScriptLanguage
+
+```typescript
+enum ProjectScriptLanguage {
+  javaScript = 0,
+  typeScript = 1
+}
+```
+
+### ProjectEditPreference
+
+```typescript
+enum ProjectEditPreference {
+  default = 0,
+  summarized = 1,
+  raw = 2,
+  editors = 3
+}
+```
+
+## See Also
+
+- [CreatorTools](/api/creator-tools) - Main application class
+- [ProjectItem](/api/project-item) - Individual file management
+- [Utilities](/api/utilities) - Helper functions

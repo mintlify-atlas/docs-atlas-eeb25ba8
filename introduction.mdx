@@ -1,0 +1,116 @@
+---
+title: "Introduction"
+description: "Build, validate, and deploy Minecraft Bedrock Edition add-ons with confidence"
+---
+
+## What is Minecraft Creator Tools?
+
+Minecraft Creator Tools is a comprehensive CLI and TypeScript library for building Minecraft Bedrock Edition add-ons. Whether you're creating behavior packs, resource packs, or complete worlds, this toolset provides everything you need to develop, test, and validate your content.
+
+<CardGroup cols={2}>
+  <Card title="Powerful CLI" icon="terminal" href="/cli/overview">
+    Validate projects, create add-ons, and manage local test servers
+  </Card>
+  <Card title="TypeScript Library" icon="code" href="/api/creator-tools">
+    Rich API for working with Minecraft definitions programmatically
+  </Card>
+  <Card title="Local Testing" icon="server" href="/guides/testing-locally">
+    Run a local Minecraft server for rapid iteration
+  </Card>
+  <Card title="Project Templates" icon="folder-open" href="/cli/create">
+    Bootstrap new projects with pre-configured templates
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<AccordionGroup>
+  <Accordion title="Project Validation" icon="check-circle">
+    Comprehensive validation for Minecraft add-ons including JSON schema validation, format version checks, and best practice recommendations. Catch errors before deployment.
+  </Accordion>
+  
+  <Accordion title="Add-on Packaging" icon="box">
+    Export your projects as `.mcaddon` or `.mcpack` files ready for distribution. Automatically handles manifest generation and file organization.
+  </Accordion>
+  
+  <Accordion title="World Management" icon="globe">
+    Parse and manipulate Minecraft world files including level.dat, NBT data, and LevelDB chunks. Perfect for world generators and data migration tools.
+  </Accordion>
+  
+  <Accordion title="Rich Type System" icon="file-code">
+    Full TypeScript definitions for entities, blocks, items, animations, particles, sounds, and more. Get autocomplete and type safety in your editor.
+  </Accordion>
+</AccordionGroup>
+
+## Use Cases
+
+Minecraft Creator Tools is designed for:
+
+- **Add-on Developers** — Validate and package your behavior packs and resource packs
+- **Automation Engineers** — Build CI/CD pipelines for Minecraft content
+- **Tool Builders** — Create custom development tools on top of the TypeScript library
+- **World Creators** — Parse and manipulate world data programmatically
+- **Template Authors** — Create reusable project scaffolds for the community
+
+## Getting Started
+
+<Steps>
+  <Step title="Install the package">
+    Install Minecraft Creator Tools via npm:
+    
+    <CodeGroup>
+    ```bash npm
+    npm install -g @minecraft/creator-tools
+    ```
+    
+    ```bash yarn
+    yarn global add @minecraft/creator-tools
+    ```
+    
+    ```bash pnpm
+    pnpm add -g @minecraft/creator-tools
+    ```
+    </CodeGroup>
+  </Step>
+  
+  <Step title="Create a new project">
+    Use the interactive CLI to create your first project:
+    
+    ```bash
+    mct create
+    ```
+  </Step>
+  
+  <Step title="Validate your work">
+    Run validation to catch errors:
+    
+    ```bash
+    mct validate -i ./my-project -show
+    ```
+  </Step>
+</Steps>
+
+## Open Source
+
+Minecraft Creator Tools is open source and developed by Mojang Studios. Report issues, contribute, or explore the source code on [GitHub](https://github.com/mojang/minecraft-creator-tools).
+
+<Card title="View on GitHub" icon="github" href="https://github.com/mojang/minecraft-creator-tools">
+  Check out the source code, report issues, and see what's new
+</Card>
+
+## Resources
+
+<CardGroup cols={2}>
+  <Card title="Minecraft Bedrock Docs" icon="book" href="https://learn.microsoft.com/minecraft/creator/">
+    Official documentation for Minecraft Bedrock Edition creators
+  </Card>
+  <Card title="Report a Bug" icon="bug" href="https://aka.ms/mctbugs">
+    Found an issue? Let us know
+  </Card>
+  <Card title="NPM Package" icon="box-open" href="https://www.npmjs.com/package/@minecraft/creator-tools">
+    View the package on npm
+  </Card>
+  <Card title="Web Version" icon="browser" href="https://mctools.dev">
+    Try the web-based version of Creator Tools
+  </Card>
+</CardGroup>

@@ -1,0 +1,424 @@
+---
+title: mct serve
+description: Host a web server for validation and dedicated server management
+---
+
+The `serve` command starts an HTTP server that provides web-based interfaces for validation, dedicated server management, and other Minecraft Creator Tools features.
+
+## Syntax
+
+```bash
+mct serve [features] [domain] [host-port] [title] [motd]
+```
+
+## Arguments
+
+<ParamField path="features" type="string">
+  Specifies which features the server should enable.
+  
+  **Choices:**
+  - `all` - Enable all features (web services + dedicated server)
+  - `allwebservices` - Enable all web services
+  - `basicwebservices` - Enable only basic web services
+  - `dedicatedserver` - Enable dedicated server features only
+</ParamField>
+
+<ParamField path="domain" type="string">
+  The URL domain where this server is hosted.
+  
+  Example: `localhost`, `mctools.example.com`
+</ParamField>
+
+<ParamField path="host-port" type="number">
+  Port number for the HTTP server.
+  
+  Example: `3000`, `8080`
+</ParamField>
+
+<ParamField path="title" type="string">
+  Display title for the server.
+  
+  Example: "My Minecraft Server"
+</ParamField>
+
+<ParamField path="motd" type="string">
+  Message of the day for the server.
+  
+  Example: "Welcome to the validation server!"
+</ParamField>
+
+## Options
+
+<ParamField path="-once" type="boolean" default="false">
+  Process only one request and then shutdown. Useful for automated workflows.
+</ParamField>
+
+<ParamField path="-i, --input-folder" type="string">
+  Path to the folder containing projects to serve.
+</ParamField>
+
+<ParamField path="-updatepc, --update-passcode" type="string">
+  Sets the update passcode for server access control.
+</ParamField>
+
+## Examples
+
+### Start basic web server
+
+```bash
+mct serve
+```
+
+Starts the server with default settings on the configured port.
+
+### Start with all features
+
+```bash
+mct serve all localhost 3000 "My MCT Server" "Welcome!"
+```
+
+<Accordion title="Expected Output">
+```bash
+┌─────┐
+│ ▄ ▄ │ Minecraft Creator Tools (preview) command line
+│ ┏▀┓ │ See https://aka.ms/mcthomepage for more info.
+└─────┘
+
+Starting Minecraft Creator Tools Server...
+Title: My MCT Server
+MOTD: Welcome!
+Domain: localhost
+Port: 3000
+
+✓ Server started successfully
+✓ Web interface available at http://localhost:3000
+
+Press Ctrl+C to stop the server
+```
+</Accordion>
+
+### Start web services only
+
+```bash
+mct serve basicwebservices localhost 8080
+```
+
+Starts only the web-based validation services without dedicated server features.
+
+### Run-once mode for automation
+
+```bash
+mct serve basicwebservices localhost 3000 "Validation Server" "" -once
+```
+
+The server will handle one request and then automatically shutdown. Useful in CI/CD pipelines.
+
+### Serve with specific project folder
+
+```bash
+mct serve all localhost 3000 -i ./my-projects
+```
+
+## Server Features
+
+<Tabs>
+  <Tab title="Basic Web Services">
+    **Includes:**
+    - Web-based validation interface
+    - Project upload and analysis
+    - Validation report viewing
+    - Basic project management
+    
+    **Use Case:** Simple validation server for team use
+  </Tab>
+  
+  <Tab title="All Web Services">
+    **Includes:**
+    - All basic web services
+    - Advanced project analytics
+    - Batch validation
+    - Report aggregation
+    - Content indexing
+    
+    **Use Case:** Full-featured validation and analysis platform
+  </Tab>
+  
+  <Tab title="Dedicated Server">
+    **Includes:**
+    - Minecraft Bedrock Dedicated Server management
+    - Server configuration interface
+    - Player management
+    - World management
+    - Server logs and monitoring
+    
+    **Use Case:** Manage Minecraft dedicated servers
+  </Tab>
+  
+  <Tab title="All Features">
+    **Includes:**
+    - All web services
+    - Dedicated server management
+    - Integrated workflow
+    
+    **Use Case:** Complete Minecraft development and hosting platform
+  </Tab>
+</Tabs>
+
+## Server Configuration
+
+### Setting Server Properties
+
+Use the `setserverprops` (or `setsrv`) command to configure default server properties:
+
+```bash
+mct setserverprops localhost 3000 "My Server" "Welcome to MCT!"
+```
+
+These settings are saved and used when starting the server without arguments:
+
+```bash
+mct serve  # Uses saved settings
+```
+
+### Access Control
+
+Configure passcodes for different access levels:
+
+```bash
+mct serve -updatepc "myUpdatePasscode123"
+```
+
+The server uses passcodes for:
+- **Display Read-Only**: View reports and data
+- **Full Read-Only**: Access all data without modification
+- **Update State**: Modify server state and settings
+- **Admin**: Full administrative access
+
+<Warning>
+Passcodes are stored locally and should be kept secure. Use strong, unique passcodes in production environments.
+</Warning>
+
+## Stopping the Server
+
+Stop the server gracefully:
+
+1. **Keyboard Interrupt**: Press `Ctrl+C` in the terminal
+2. **Command Input**: Type `exit` or `stop` and press Enter
+
+```bash
+# Server is running...
+stop
+# Server shutting down gracefully...
+```
+
+## Web Interface
+
+When the server is running, access the web interface at:
+
+```
+http://[domain]:[port]
+```
+
+For example: `http://localhost:3000`
+
+### Available Endpoints
+
+<CodeGroup>
+```bash Home
+GET http://localhost:3000/
+# Main web interface
+```
+
+```bash Validation
+POST http://localhost:3000/api/validate
+# Upload and validate projects
+```
+
+```bash Reports
+GET http://localhost:3000/api/reports
+# View validation reports
+```
+
+```bash Server Status
+GET http://localhost:3000/api/status
+# Check server status
+```
+</CodeGroup>
+
+## Use Cases
+
+### Team Validation Server
+
+Set up a shared validation server for your team:
+
+```bash
+mct serve allwebservices 0.0.0.0 3000 "Team Validation Server" "Upload your add-ons here"
+```
+
+Team members can access via browser to validate their add-ons without installing the CLI.
+
+### CI/CD Integration
+
+Use run-once mode in automated builds:
+
+```bash
+# Start server for validation
+mct serve basicwebservices localhost 3000 -once -i ./build
+
+# Server handles one validation request and exits
+```
+
+### Development Workflow
+
+Run a local server during development:
+
+```bash
+mct serve all localhost 3000 -i ./projects
+```
+
+Validate changes through the web UI as you develop.
+
+## Dedicated Server Management
+
+When using `dedicatedserver` or `all` features:
+
+### EULA Agreement
+
+You must agree to the Minecraft EULA before managing dedicated servers:
+
+```bash
+mct eula
+```
+
+Or use the full command:
+
+```bash
+mct minecrafteulaandprivacystatement
+```
+
+This shows the EULA and prompts for acceptance:
+
+```
+This feature uses Minecraft assets and/or the Minecraft Bedrock 
+Dedicated Server. To use it, you must agree to the Minecraft End 
+User License Agreement and Privacy Statement.
+
+    Minecraft End User License Agreement: https://minecraft.net/eula
+    Minecraft Privacy Statement: https://go.microsoft.com/fwlink/?LinkId=521839
+
+? I agree to the Minecraft End User License Agreement and Privacy Statement
+```
+
+### Server Management Features
+
+- Start/stop Minecraft dedicated servers
+- Configure server properties
+- Manage worlds and add-ons
+- View player activity
+- Monitor server logs
+- Backup and restore worlds
+
+## Environment Configuration
+
+Server settings are stored in the local environment. View configuration paths:
+
+```bash
+mct version
+```
+
+Shows:
+```
+Machine user data path: /home/user/.minecraft-creator-tools
+Machine app data path: /home/user/.local/share/minecraft-creator-tools
+Server working path: /home/user/.minecraft-creator-tools/servers
+Environment prefs path: /home/user/.minecraft-creator-tools/env.json
+```
+
+## Security Considerations
+
+<Warning>
+**Production Deployment:**
+- Use HTTPS with a reverse proxy (nginx, Apache)
+- Set strong passcodes
+- Configure firewall rules
+- Limit access by IP if possible
+- Keep server software updated
+</Warning>
+
+### Recommended Production Setup
+
+```bash
+# Run server on localhost only
+mct serve allwebservices localhost 3000
+
+# Use nginx or Apache as reverse proxy with HTTPS
+# Configure authentication at the proxy level
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Port already in use">
+    Another service is using the specified port.
+    
+    **Solution:** Use a different port:
+    ```bash
+    mct serve all localhost 3001
+    ```
+    
+    Or find and stop the conflicting service:
+    ```bash
+    # Linux/Mac
+    lsof -i :3000
+    
+    # Windows
+    netstat -ano | findstr :3000
+    ```
+  </Accordion>
+  
+  <Accordion title="Cannot access server from other machines">
+    Server might be bound to localhost only.
+    
+    **Solution:** Bind to all interfaces:
+    ```bash
+    mct serve all 0.0.0.0 3000
+    ```
+    
+    Then access via: `http://[server-ip]:3000`
+  </Accordion>
+  
+  <Accordion title="Server exits immediately">
+    Check for configuration errors or missing dependencies.
+    
+    **Solution:** Run with verbose logging:
+    ```bash
+    mct serve -lv
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Advanced Configuration
+
+### Custom Server Properties
+
+Persist server configuration:
+
+```bash
+# Set properties
+mct setserverprops example.com 3000 "Production Server" "Validation Services"
+
+# Start with saved settings
+mct serve
+```
+
+### Multiple Server Instances
+
+Run multiple servers on different ports:
+
+```bash
+# Terminal 1: Validation server
+mct serve basicwebservices localhost 3000
+
+# Terminal 2: Dedicated server
+mct serve dedicatedserver localhost 3001
+```

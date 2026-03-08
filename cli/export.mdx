@@ -1,0 +1,443 @@
+---
+title: mct deploy
+description: Deploy add-ons to Minecraft installation folders for testing
+---
+
+The `deploy` command copies your add-on files to the appropriate Minecraft installation directory, making them immediately available in the game for testing.
+
+## Syntax
+
+```bash
+mct deploy <mode> [options]
+```
+
+## Arguments
+
+<ParamField path="mode" type="string" required>
+  Destination for deployment.
+  
+  **Choices:**
+  - `mcuwp` - Minecraft Bedrock Edition (Retail)
+  - `mcpreview` - Minecraft Preview
+  - `server` - Dedicated server path
+  - `folder` or `output` - Custom output folder
+  - `[custom-path]` - Any custom directory path
+</ParamField>
+
+## Options
+
+<ParamField path="-i, --input-folder" type="string">
+  Path to the add-on project folder to deploy.
+</ParamField>
+
+<ParamField path="-if, --input-file" type="string">
+  Path to a packaged file (MCPack, MCAddon) to deploy.
+</ParamField>
+
+<ParamField path="-o, --output-folder" type="string">
+  Custom output folder when using `folder` mode.
+</ParamField>
+
+<ParamField path="-f, --force" type="boolean">
+  Force overwrite of existing files.
+</ParamField>
+
+## Examples
+
+### Deploy to Minecraft Bedrock
+
+```bash
+mct deploy mcuwp -i ./my-addon
+```
+
+Deploys your add-on to the Minecraft Bedrock Edition installation. The add-on will appear in:
+- Behavior Packs folder
+- Resource Packs folder
+
+<Accordion title="Typical Deployment Path">
+**Windows:**
+```
+C:\Users\[username]\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\
+├── behavior_packs\your-addon\
+└── resource_packs\your-addon\
+```
+
+**Android:**
+```
+/storage/emulated/0/games/com.mojang/
+├── behavior_packs/your-addon/
+└── resource_packs/your-addon/
+```
+</Accordion>
+
+### Deploy to Minecraft Preview
+
+```bash
+mct deploy mcpreview -i ./my-addon
+```
+
+Deploys to the Minecraft Preview installation for testing beta features.
+
+### Deploy to custom folder
+
+```bash
+mct deploy folder -i ./my-addon -o ./test-deployment
+```
+
+Deploys to a custom location, useful for:
+- Manual testing
+- Creating distribution packages
+- Sharing with team members
+
+### Deploy to dedicated server
+
+```bash
+mct deploy server -i ./my-addon
+```
+
+Deploys to the configured dedicated server path.
+
+### Force deployment (overwrite)
+
+```bash
+mct deploy mcuwp -i ./my-addon -f
+```
+
+Forces overwrite of existing files without prompting.
+
+### Deploy packaged file
+
+```bash
+mct deploy mcuwp -if ./packages/my-addon.mcaddon
+```
+
+Deploys directly from a packaged .mcaddon or .mcpack file.
+
+## Deployment Modes
+
+<Tabs>
+  <Tab title="mcuwp (Retail)">
+    Deploys to the main Minecraft Bedrock Edition installation.
+    
+    **Default Paths:**
+    - **Windows**: `%localappdata%\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\`
+    - **iOS**: `/var/mobile/Containers/Data/Application/[UUID]/games/com.mojang/`
+    - **Android**: `/storage/emulated/0/games/com.mojang/`
+    
+    **Use Case:** Testing in the stable release version
+  </Tab>
+  
+  <Tab title="mcpreview (Preview)">
+    Deploys to Minecraft Preview for testing experimental features.
+    
+    **Default Paths:**
+    - **Windows**: `%localappdata%\Packages\Microsoft.MinecraftWindowsBeta_8wekyb3d8bbwe\LocalState\games\com.mojang\`
+    
+    **Use Case:** Testing with beta APIs and experimental features
+  </Tab>
+  
+  <Tab title="server">
+    Deploys to a Minecraft Bedrock Dedicated Server installation.
+    
+    **Configuration:** Uses the server path from your environment settings
+    
+    **Use Case:** Deploying to a self-hosted server for multiplayer testing
+  </Tab>
+  
+  <Tab title="folder/output">
+    Deploys to any custom directory.
+    
+    **Usage:** `mct deploy folder -i ./addon -o /path/to/destination`
+    
+    **Use Case:** Custom deployment workflows, packaging, or sharing
+  </Tab>
+</Tabs>
+
+## What Gets Deployed
+
+The deploy command copies:
+
+<CodeGroup>
+```text Behavior Pack
+behavior_packs/
+└── your-addon/
+    ├── manifest.json
+    ├── pack_icon.png
+    ├── scripts/
+    ├── entities/
+    ├── items/
+    ├── blocks/
+    └── [all BP files]
+```
+
+```text Resource Pack
+resource_packs/
+└── your-addon/
+    ├── manifest.json
+    ├── pack_icon.png
+    ├── textures/
+    ├── models/
+    ├── sounds/
+    └── [all RP files]
+```
+
+```text Worlds (if included)
+worlds/
+└── your-world/
+    ├── level.dat
+    ├── levelname.txt
+    └── [world files]
+```
+</CodeGroup>
+
+## After Deployment
+
+### In Minecraft Bedrock/Preview
+
+1. Launch Minecraft
+2. Create a new world or edit an existing world
+3. Go to **Add-Ons** or **Resource Packs**
+4. Your add-on appears in the available packs
+5. Activate it and start playing
+
+### Verification
+
+After deploying, verify the files:
+
+**Windows:**
+```bash
+# Check if deployed successfully
+dir "%localappdata%\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\behavior_packs"
+```
+
+**Linux/Mac:**
+```bash
+# If using Android via ADB
+adb shell ls /storage/emulated/0/games/com.mojang/behavior_packs
+```
+
+## Workflow Integration
+
+Combine deploy with other commands for a complete development workflow:
+
+### Edit → Validate → Deploy
+
+```bash
+# 1. Make changes to your addon
+# 2. Validate
+mct validate -i ./my-addon -show
+
+# 3. If validation passes, deploy
+mct deploy mcpreview -i ./my-addon -f
+
+# 4. Test in Minecraft Preview
+```
+
+### Automated Deployment Script
+
+**deploy.sh (Linux/Mac):**
+```bash
+#!/bin/bash
+echo "Validating addon..."
+mct validate -i ./my-addon -show
+
+if [ $? -eq 0 ]; then
+  echo "Validation passed. Deploying..."
+  mct deploy mcpreview -i ./my-addon -f
+  echo "Deployed to Minecraft Preview"
+else
+  echo "Validation failed. Fix errors before deploying."
+  exit 1
+fi
+```
+
+**deploy.bat (Windows):**
+```batch
+@echo off
+echo Validating addon...
+mct validate -i ./my-addon -show
+
+if %errorlevel% equ 0 (
+  echo Validation passed. Deploying...
+  mct deploy mcpreview -i ./my-addon -f
+  echo Deployed to Minecraft Preview
+) else (
+  echo Validation failed. Fix errors before deploying.
+  exit /b 1
+)
+```
+
+## World Settings
+
+Combine deployment with world configuration:
+
+```bash
+# Deploy addon
+mct deploy mcpreview -i ./my-addon
+
+# Configure world settings
+mct world set -i ./my-addon --beta-apis --editor
+```
+
+This deploys your addon and ensures the test world has:
+- Beta APIs enabled
+- Editor mode active
+
+## Server Deployment
+
+For dedicated servers:
+
+### Configure Server Path
+
+Set the server path in your environment:
+
+```bash
+mct version  # Shows current paths
+```
+
+The server path is typically:
+- **Windows**: `C:\Users\[user]\AppData\Local\minecraft-creator-tools\servers\`
+- **Linux**: `~/.minecraft-creator-tools/servers/`
+
+### Deploy to Server
+
+```bash
+mct deploy server -i ./my-addon -f
+```
+
+### Server Directory Structure
+
+After deployment:
+```
+server-directory/
+├── behavior_packs/
+│   └── your-addon/
+├── resource_packs/
+│   └── your-addon/
+├── worlds/
+│   └── Bedrock level/
+├── server.properties
+└── bedrock_server.exe
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Cannot find Minecraft installation">
+    The CLI cannot locate the Minecraft installation path.
+    
+    **Solution:** Check installation paths:
+    ```bash
+    mct version
+    ```
+    
+    If paths are incorrect, Minecraft may not be installed or is in a non-standard location. Use custom path deployment:
+    ```bash
+    mct deploy /path/to/minecraft/com.mojang -i ./my-addon
+    ```
+  </Accordion>
+  
+  <Accordion title="Permission denied errors">
+    Cannot write to Minecraft directory.
+    
+    **Solution:**
+    - Close Minecraft before deploying
+    - Run command prompt as Administrator (Windows)
+    - Check folder permissions
+    
+    ```bash
+    # Windows (run as Administrator)
+    mct deploy mcuwp -i ./my-addon -f
+    ```
+  </Accordion>
+  
+  <Accordion title="Add-on not appearing in Minecraft">
+    Files deployed but not visible in game.
+    
+    **Solution:**
+    1. Verify deployment location:
+       ```bash
+       mct version  # Check paths
+       ```
+    2. Check manifest.json format
+    3. Ensure UUIDs are unique
+    4. Restart Minecraft completely
+    5. Validate the addon:
+       ```bash
+       mct validate -i ./my-addon -show
+       ```
+  </Accordion>
+  
+  <Accordion title="Old version still loading in game">
+    Minecraft is caching the previous version.
+    
+    **Solution:**
+    1. Force deployment:
+       ```bash
+       mct deploy mcpreview -i ./my-addon -f
+       ```
+    2. Clear Minecraft cache:
+       - Close Minecraft completely
+       - Delete the specific addon folder
+       - Redeploy
+  </Accordion>
+</AccordionGroup>
+
+## Advanced Usage
+
+### Deploy Multiple Projects
+
+```bash
+mct deploy mcpreview -i ./addon1 -f
+mct deploy mcpreview -i ./addon2 -f
+mct deploy mcpreview -i ./addon3 -f
+```
+
+### Deploy to Multiple Targets
+
+```bash
+# Deploy to both retail and preview
+mct deploy mcuwp -i ./my-addon -f
+mct deploy mcpreview -i ./my-addon -f
+```
+
+### Deploy with World Settings
+
+Combine deployment with world configuration:
+
+```bash
+# Deploy
+mct deploy mcpreview -i ./my-addon -f
+
+# Update world settings
+mct world set -i ./my-addon -beta-apis -editor
+```
+
+### Custom Deployment Path
+
+Deploy to any location:
+
+```bash
+mct deploy /custom/minecraft/path -i ./my-addon
+```
+
+## Best Practices
+
+<Note>
+**Development Workflow:**
+1. Validate before deploying: `mct validate -i ./addon -show`
+2. Deploy to Preview for testing beta features
+3. Use `-f` flag for rapid iteration
+4. Test in Retail before release
+5. Keep backups of working versions
+</Note>
+
+**Version Control:**
+- Use git to track addon changes
+- Tag releases before deploying
+- Test deployments in Preview first
+
+**Testing:**
+- Deploy to Preview for experimental features
+- Test multiplayer in dedicated server
+- Validate on different platforms before release

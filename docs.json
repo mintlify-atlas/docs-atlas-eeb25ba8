@@ -1,122 +1,117 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Minecraft Creator Tools",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#7EAB55",
+    "light": "#9ACB74",
+    "dark": "#5A8840"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/mojang/minecraft-creator-tools"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/mojang/minecraft-creator-tools"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart"
             ]
           },
           {
-            "group": "Customization",
+            "group": "CLI Commands",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "cli/overview",
+              "cli/validate",
+              "cli/create",
+              "cli/serve",
+              "cli/export"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Guides",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "guides/project-structure",
+              "guides/validation-rules",
+              "guides/testing-locally",
+              "guides/packaging-addons",
+              "guides/working-with-worlds"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Configuration",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "config/project-settings",
+              "config/validation-suites",
+              "config/server-options"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Core",
             "pages": [
-              "api-reference/introduction"
+              "api/creator-tools",
+              "api/project",
+              "api/project-item",
+              "api/utilities"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Minecraft Definitions",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/definitions/overview",
+              "api/definitions/entities",
+              "api/definitions/blocks",
+              "api/definitions/items",
+              "api/definitions/animations",
+              "api/definitions/particles",
+              "api/definitions/sounds"
+            ]
+          },
+          {
+            "group": "World & Data",
+            "pages": [
+              "api/world/mcworld",
+              "api/world/level-dat",
+              "api/world/chunks",
+              "api/world/nbt"
+            ]
+          },
+          {
+            "group": "Storage",
+            "pages": [
+              "api/storage/overview",
+              "api/storage/file-system",
+              "api/storage/implementations"
+            ]
+          },
+          {
+            "group": "Validation",
+            "pages": [
+              "api/validation/info-generators",
+              "api/validation/updaters",
+              "api/validation/project-info-set"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

@@ -1,0 +1,436 @@
+---
+title: WorldLevelDat
+description: Class for reading and writing level.dat world settings
+---
+
+The `WorldLevelDat` class provides access to the level.dat file, which stores world settings, game rules, spawn location, and experiments.
+
+## Constructor
+
+```typescript
+const levelDat = new WorldLevelDat();
+```
+
+## Loading and Saving
+
+<ParamField path="loadFromNbtBytes" type="(bytes: Uint8Array, context?: string) => void">
+  Loads level.dat from NBT binary data.
+  
+  ```typescript
+  const bytes = await file.getContent();
+  levelDat.loadFromNbtBytes(bytes, 'level.dat');
+  ```
+</ParamField>
+
+<ParamField path="getBytes" type="() => Uint8Array | undefined">
+  Serializes level.dat to NBT binary format.
+  
+  ```typescript
+  const bytes = levelDat.getBytes();
+  ```
+</ParamField>
+
+<ParamField path="persist" type="() => boolean">
+  Saves current properties to the internal NBT structure.
+  
+  ```typescript
+  levelDat.levelName = "My World";
+  levelDat.persist();
+  const bytes = levelDat.getBytes();
+  ```
+</ParamField>
+
+## World Identification
+
+<ParamField path="levelName" type="string | undefined">
+  World name displayed in-game.
+  
+  ```typescript
+  levelDat.levelName = "Survival World";
+  ```
+</ParamField>
+
+<ParamField path="randomSeed" type="string | undefined">
+  World generation seed as a string.
+  
+  ```typescript
+  levelDat.randomSeed = "3025905974105939481";
+  ```
+</ParamField>
+
+## Spawn Location
+
+<ParamField path="spawnX" type="number | undefined">
+  X coordinate of world spawn.
+  
+  ```typescript
+  levelDat.spawnX = 0;
+  ```
+</ParamField>
+
+<ParamField path="spawnY" type="number | undefined">
+  Y coordinate of world spawn.
+  
+  ```typescript
+  levelDat.spawnY = 100;
+  ```
+</ParamField>
+
+<ParamField path="spawnZ" type="number | undefined">
+  Z coordinate of world spawn.
+  
+  ```typescript
+  levelDat.spawnZ = 0;
+  ```
+</ParamField>
+
+## Game Settings
+
+<ParamField path="gameType" type="GameType | undefined">
+  Game mode: survival (0), creative (1), or adventure (2).
+  
+  ```typescript
+  import { GameType } from '@minecraft/creator-tools';
+  
+  levelDat.gameType = GameType.creative;
+  ```
+</ParamField>
+
+<ParamField path="difficulty" type="Difficulty | undefined">
+  Game difficulty: peaceful (0), easy (1), normal (2), or hard (3).
+  
+  ```typescript
+  import { Difficulty } from '@minecraft/creator-tools';
+  
+  levelDat.difficulty = Difficulty.normal;
+  ```
+</ParamField>
+
+<ParamField path="generator" type="Generator | undefined">
+  World type: old (0), infinite (1), or flat (2).
+  
+  ```typescript
+  import { Generator } from '@minecraft/creator-tools';
+  
+  levelDat.generator = Generator.flat;
+  ```
+</ParamField>
+
+<ParamField path="commandsEnabled" type="boolean | undefined">
+  Whether commands/cheats are enabled.
+  
+  ```typescript
+  levelDat.commandsEnabled = true;
+  levelDat.cheatsEnabled = true; // Alias
+  ```
+</ParamField>
+
+<ParamField path="commandBlocksEnabled" type="boolean | undefined">
+  Whether command blocks are enabled.
+  
+  ```typescript
+  levelDat.commandBlocksEnabled = true;
+  ```
+</ParamField>
+
+## Experiments
+
+<ParamField path="betaApisExperiment" type="boolean | undefined">
+  Enable Beta APIs for scripting.
+  
+  ```typescript
+  levelDat.betaApisExperiment = true;
+  ```
+</ParamField>
+
+<ParamField path="deferredTechnicalPreviewExperiment" type="boolean | undefined">
+  Enable Deferred Technical Preview.
+  
+  ```typescript
+  levelDat.deferredTechnicalPreviewExperiment = true;
+  ```
+</ParamField>
+
+<ParamField path="dataDrivenItemsExperiment" type="boolean | undefined">
+  Enable Data Driven Items.
+  
+  ```typescript
+  levelDat.dataDrivenItemsExperiment = true;
+  ```
+</ParamField>
+
+<ParamField path="savedWithToggledExperiments" type="boolean | undefined">
+  Whether experiments have been toggled.
+</ParamField>
+
+<ParamField path="experimentsEverUsed" type="boolean | undefined">
+  Whether any experiments have been used.
+</ParamField>
+
+## Game Rules
+
+<ParamField path="doDaylightCycle" type="boolean | undefined">
+  Whether daylight cycle advances.
+  
+  ```typescript
+  levelDat.doDaylightCycle = false; // Freeze time
+  ```
+</ParamField>
+
+<ParamField path="doWeatherCycle" type="boolean | undefined">
+  Whether weather changes.
+</ParamField>
+
+<ParamField path="doMobSpawning" type="boolean | undefined">
+  Whether mobs spawn naturally.
+  
+  ```typescript
+  levelDat.doMobSpawning = false; // Disable mob spawning
+  ```
+</ParamField>
+
+<ParamField path="doMobLoot" type="boolean | undefined">
+  Whether mobs drop loot.
+</ParamField>
+
+<ParamField path="doTileDrops" type="boolean | undefined">
+  Whether blocks drop items when broken.
+</ParamField>
+
+<ParamField path="doEntityDrops" type="boolean | undefined">
+  Whether entities drop items.
+</ParamField>
+
+<ParamField path="doFireTick" type="boolean | undefined">
+  Whether fire spreads.
+</ParamField>
+
+<ParamField path="mobGriefing" type="boolean | undefined">
+  Whether mobs can destroy blocks.
+</ParamField>
+
+<ParamField path="keepInventory" type="boolean | undefined">
+  Whether players keep inventory on death.
+  
+  ```typescript
+  levelDat.keepInventory = true;
+  ```
+</ParamField>
+
+<ParamField path="showCoordinates" type="boolean | undefined">
+  Whether to show coordinates in UI.
+  
+  ```typescript
+  levelDat.showCoordinates = true;
+  ```
+</ParamField>
+
+<ParamField path="commandBlockOutput" type="boolean | undefined">
+  Whether command blocks output to chat.
+</ParamField>
+
+<ParamField path="sendCommandFeedback" type="boolean | undefined">
+  Whether commands send feedback.
+</ParamField>
+
+<ParamField path="randomTickSpeed" type="number | undefined">
+  Random tick speed (default 1).
+  
+  ```typescript
+  levelDat.randomTickSpeed = 3; // Faster crop growth
+  ```
+</ParamField>
+
+## Damage Settings
+
+<ParamField path="fallDamage" type="boolean | undefined">
+  Whether fall damage is enabled.
+</ParamField>
+
+<ParamField path="fireDamage" type="boolean | undefined">
+  Whether fire damage is enabled.
+</ParamField>
+
+<ParamField path="drowningDamage" type="boolean | undefined">
+  Whether drowning damage is enabled.
+</ParamField>
+
+<ParamField path="freezeDamage" type="boolean | undefined">
+  Whether freeze damage is enabled.
+</ParamField>
+
+## Player Abilities
+
+<ParamField path="mayFly" type="boolean | undefined">
+  Whether player can fly.
+</ParamField>
+
+<ParamField path="flying" type="boolean | undefined">
+  Whether player is currently flying.
+</ParamField>
+
+<ParamField path="instaBuild" type="boolean | undefined">
+  Whether player has instant build.
+</ParamField>
+
+<ParamField path="invulnerable" type="boolean | undefined">
+  Whether player is invulnerable.
+</ParamField>
+
+<ParamField path="flySpeed" type="number | undefined">
+  Fly speed multiplier (default 0.5).
+</ParamField>
+
+<ParamField path="walkSpeed" type="number | undefined">
+  Walk speed multiplier (default 0.1).
+</ParamField>
+
+## Multiplayer
+
+<ParamField path="multiplayerGame" type="boolean | undefined">
+  Whether multiplayer is enabled.
+</ParamField>
+
+<ParamField path="multiplayerGameIntent" type="boolean | undefined">
+  Intent for multiplayer.
+</ParamField>
+
+<ParamField path="lanBroadcast" type="boolean | undefined">
+  Whether to broadcast on LAN.
+</ParamField>
+
+<ParamField path="pvp" type="boolean | undefined">
+  Whether PvP is enabled.
+</ParamField>
+
+## Version Information
+
+<ParamField path="lastPlayed" type="bigint | undefined">
+  Timestamp of last play session.
+</ParamField>
+
+<ParamField path="minimumCompatibleClientVersion" type="number[] | undefined">
+  Minimum client version required [major, minor, patch, build, revision].
+  
+  ```typescript
+  levelDat.minimumCompatibleClientVersion = [1, 20, 0, 0, 0];
+  ```
+</ParamField>
+
+<ParamField path="lastOpenedWithVersion" type="number[] | undefined">
+  Last version that opened this world.
+</ParamField>
+
+<ParamField path="storageVersion" type="number | undefined">
+  LevelDB storage version (usually 10).
+</ParamField>
+
+## Flat World Settings
+
+<ParamField path="flatWorldLayers" type="IFlatWorldLayerSet | undefined">
+  Layer configuration for flat worlds.
+  
+  ```typescript
+  levelDat.flatWorldLayers = {
+    biome_id: 1,
+    block_layers: [
+      { block_name: "minecraft:bedrock", count: 1 },
+      { block_name: "minecraft:dirt", count: 2 },
+      { block_name: "minecraft:grass", count: 1 }
+    ],
+    encoding_version: 6,
+    structure_options: null,
+    world_version: "version.post_1_18"
+  };
+  ```
+</ParamField>
+
+## Methods
+
+<ParamField path="ensureDefaults" type="() => void">
+  Sets default values for all undefined properties.
+  
+  ```typescript
+  levelDat.ensureDefaults();
+  // All properties now have sensible defaults
+  ```
+</ParamField>
+
+<ParamField path="applyFromWorldSettings" type="(settings: IWorldSettings) => void">
+  Applies settings from an IWorldSettings object.
+  
+  ```typescript
+  levelDat.applyFromWorldSettings({
+    name: "New World",
+    gameType: GameType.creative,
+    difficulty: Difficulty.peaceful,
+    betaApisExperiment: true
+  });
+  ```
+</ParamField>
+
+## Example: Modifying World Settings
+
+```typescript
+import { WorldLevelDat, GameType, Difficulty } from '@minecraft/creator-tools';
+
+async function configureWorld(levelDatFile: IFile) {
+  // Load existing level.dat
+  await levelDatFile.loadContent();
+  const bytes = levelDatFile.content as Uint8Array;
+  
+  const levelDat = new WorldLevelDat();
+  levelDat.loadFromNbtBytes(bytes);
+  
+  // Modify settings
+  levelDat.levelName = "Creative Build World";
+  levelDat.gameType = GameType.creative;
+  levelDat.difficulty = Difficulty.peaceful;
+  levelDat.commandsEnabled = true;
+  levelDat.betaApisExperiment = true;
+  levelDat.showCoordinates = true;
+  levelDat.doDaylightCycle = false;
+  levelDat.doWeatherCycle = false;
+  levelDat.doMobSpawning = false;
+  
+  // Save changes
+  levelDat.persist();
+  const newBytes = levelDat.getBytes();
+  
+  if (newBytes) {
+    levelDatFile.setContent(newBytes);
+    await levelDatFile.saveContent();
+    console.log('World settings saved');
+  }
+}
+```
+
+## Enums
+
+```typescript
+enum GameType {
+  survival = 0,
+  creative = 1,
+  adventure = 2
+}
+
+enum Generator {
+  old = 0,
+  infinite = 1,
+  flat = 2
+}
+
+enum Difficulty {
+  peaceful = 0,
+  easy = 1,
+  normal = 2,
+  hard = 3
+}
+
+enum PlayerPermissionsLevel {
+  visitor = 0,
+  member = 1,
+  operator = 2,
+  custom = 3
+}
+```

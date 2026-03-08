@@ -1,0 +1,403 @@
+---
+title: 'CreatorTools'
+description: 'Main application class for managing Minecraft Creator Tools projects and workflows'
+---
+
+## Overview
+
+The `CreatorTools` class (also exported as `CreatorToolsHost`) is the central application class that manages projects, storage, Minecraft connections, and overall application state for Minecraft Creator Tools.
+
+## Constructor
+
+Creates a new CreatorTools instance with the required storage backends.
+
+<ParamField path="settingsStorage" type="IStorage" required>
+  Storage backend for application preferences and settings
+</ParamField>
+
+<ParamField path="projectsStorage" type="IStorage" required>
+  Storage backend for project data
+</ParamField>
+
+<ParamField path="deploymentsStorage" type="IStorage[]" required>
+  Array of storage backends for deployment targets (Bedrock, Education, etc.)
+</ParamField>
+
+<ParamField path="worldStorage" type="IStorage | null" required>
+  Storage backend for Minecraft worlds, or null if not available
+</ParamField>
+
+<ParamField path="packStorage" type="IStorage | null" required>
+  Storage backend for behavior/resource packs, or null if not available
+</ParamField>
+
+<ParamField path="workingStorage" type="IStorage | null" required>
+  Storage backend for temporary working files, or null if not available
+</ParamField>
+
+<ParamField path="contentRoot" type="string | null" required>
+  Root path for application content and assets
+</ParamField>
+
+```typescript
+import { CreatorTools } from '@minecraft/creator-tools';
+
+const creatorTools = new CreatorTools(
+  prefsStorage,
+  projectsStorage,
+  [bedrockStorage, educationStorage],
+  worldStorage,
+  packStorage,
+  workingStorage,
+  '/content'
+);
+```
+
+## Properties
+
+### projects
+
+<ResponseField name="projects" type="Project[]">
+  Array of all loaded projects in the application
+</ResponseField>
+
+### status
+
+<ResponseField name="status" type="IStatus[]">
+  Array of status messages and operations from the application
+</ResponseField>
+
+### activeOperations
+
+<ResponseField name="activeOperations" type="IStatus[]">
+  Array of currently running operations
+</ResponseField>
+
+### creator
+
+<ResponseField name="creator" type="string | undefined">
+  The default creator/author name for new projects
+</ResponseField>
+
+### formatBeforeSave
+
+<ResponseField name="formatBeforeSave" type="boolean" default="true">
+  Whether to automatically format JSON files before saving
+</ResponseField>
+
+### preferredTextSize
+
+<ResponseField name="preferredTextSize" type="number" default="16">
+  Preferred text size for the UI in pixels
+</ResponseField>
+
+### editPreference
+
+<ResponseField name="editPreference" type="CreatorToolsEditPreference | undefined">
+  Default edit preference (raw JSON vs. visual editors)
+</ResponseField>
+
+### track
+
+<ResponseField name="track" type="MinecraftTrack | undefined">
+  Minecraft release track (main, preview, beta, etc.)
+</ResponseField>
+
+### defaultDeploymentTargetType
+
+<ResponseField name="defaultDeploymentTargetType" type="DeploymentTargetType">
+  Default deployment target (Bedrock, Education, etc.)
+</ResponseField>
+
+## Methods
+
+### load
+
+Loads application settings and project list from storage.
+
+<ParamField path="force" type="boolean" default="false">
+  Force reload even if already loaded
+</ParamField>
+
+```typescript
+await creatorTools.load();
+```
+
+### save
+
+Saves application settings to storage.
+
+```typescript
+await creatorTools.save();
+```
+
+### createNewProject
+
+Creates a new project with the specified configuration.
+
+<ParamField path="newProjectName" type="string" required>
+  Name for the new project
+</ParamField>
+
+<ParamField path="newProjectPath" type="string | undefined">
+  Local file system path for the project
+</ParamField>
+
+<ParamField path="newProjectFolder" type="IFolder | undefined">
+  Folder object for the project
+</ParamField>
+
+<ParamField path="newProjectFolderTitle" type="string | undefined">
+  Display title for the project folder
+</ParamField>
+
+<ParamField path="focus" type="ProjectFocus" required>
+  Project focus type (general, world, gameplay, etc.)
+</ParamField>
+
+<ParamField path="includeDefaultItems" type="boolean" required>
+  Whether to include default starter files
+</ParamField>
+
+<ParamField path="projectLanguage" type="ProjectScriptLanguage" optional>
+  Preferred scripting language (TypeScript or JavaScript)
+</ParamField>
+
+<ResponseField name="return" type="Promise<Project>">
+  The newly created project
+</ResponseField>
+
+```typescript
+const project = await creatorTools.createNewProject(
+  'My Add-on',
+  undefined,
+  undefined,
+  undefined,
+  ProjectFocus.general,
+  true,
+  ProjectScriptLanguage.typeScript
+);
+```
+
+### createProjectFromFolder
+
+Creates a project from an existing folder.
+
+<ParamField path="folder" type="IFolder" required>
+  Folder containing the project files
+</ParamField>
+
+<ResponseField name="return" type="Promise<Project>">
+  The created project
+</ResponseField>
+
+```typescript
+const project = await creatorTools.createProjectFromFolder(myFolder);
+```
+
+### getProjectByName
+
+Retrieves a project by its name.
+
+<ParamField path="projectName" type="string" required>
+  Name of the project to find
+</ParamField>
+
+<ResponseField name="return" type="Project | undefined">
+  The project, or undefined if not found
+</ResponseField>
+
+```typescript
+const project = creatorTools.getProjectByName('My Add-on');
+```
+
+### deleteProjectByName
+
+Deletes a project and all its files.
+
+<ParamField path="projectName" type="string" required>
+  Name of the project to delete
+</ParamField>
+
+```typescript
+await creatorTools.deleteProjectByName('Old Project');
+```
+
+### notifyStatusUpdate
+
+Adds a status message to the application log.
+
+<ParamField path="message" type="string" required>
+  The status message
+</ParamField>
+
+<ParamField path="topic" type="StatusTopic" optional>
+  Topic category for the message
+</ParamField>
+
+```typescript
+await creatorTools.notifyStatusUpdate(
+  'Project saved successfully',
+  StatusTopic.general
+);
+```
+
+### notifyOperationStarted
+
+Notifies that a long-running operation has started.
+
+<ParamField path="message" type="string" required>
+  Description of the operation
+</ParamField>
+
+<ParamField path="topic" type="StatusTopic" optional>
+  Topic category for the operation
+</ParamField>
+
+<ResponseField name="return" type="Promise<number>">
+  Operation ID for tracking
+</ResponseField>
+
+```typescript
+const opId = await creatorTools.notifyOperationStarted(
+  'Building project...',
+  StatusTopic.projectBuild
+);
+```
+
+### notifyOperationEnded
+
+Notifies that a long-running operation has completed.
+
+<ParamField path="operationId" type="number" required>
+  ID returned from notifyOperationStarted
+</ParamField>
+
+<ParamField path="message" type="string" optional>
+  Completion message
+</ParamField>
+
+<ParamField path="topic" type="StatusTopic" optional>
+  Topic category
+</ParamField>
+
+<ParamField path="endedWithErrors" type="boolean" optional>
+  Whether the operation failed
+</ParamField>
+
+```typescript
+await creatorTools.notifyOperationEnded(
+  opId,
+  'Build completed',
+  StatusTopic.projectBuild,
+  false
+);
+```
+
+### runCommand
+
+Executes a command in the application context.
+
+<ParamField path="command" type="string" required>
+  The command to execute
+</ParamField>
+
+<ParamField path="project" type="Project" optional>
+  Project context for the command
+</ParamField>
+
+```typescript
+await creatorTools.runCommand('/help', myProject);
+```
+
+### loadGallery
+
+Loads the gallery of sample projects and templates.
+
+<ResponseField name="return" type="Promise<IGallery | undefined>">
+  The loaded gallery data
+</ResponseField>
+
+```typescript
+const gallery = await creatorTools.loadGallery();
+```
+
+## Events
+
+### onLoaded
+
+Fired when the CreatorTools instance has loaded its configuration.
+
+```typescript
+creatorTools.onLoaded.subscribe((ct) => {
+  console.log('CreatorTools loaded');
+});
+```
+
+### onPropertyChanged
+
+Fired when a property changes.
+
+```typescript
+creatorTools.onPropertyChanged.subscribe((ct, propertyName) => {
+  console.log(`Property changed: ${propertyName}`);
+});
+```
+
+### onStatusAdded
+
+Fired when a new status message is added.
+
+```typescript
+creatorTools.onStatusAdded.subscribe((ct, status) => {
+  console.log(status.message);
+});
+```
+
+### onOperationCompleted
+
+Fired when an operation completes.
+
+```typescript
+creatorTools.onOperationCompleted.subscribe((ct, operationId) => {
+  console.log(`Operation ${operationId} completed`);
+});
+```
+
+## Types
+
+### MinecraftTrack
+
+```typescript
+enum MinecraftTrack {
+  main = 0,
+  preview = 1,
+  beta = 2
+}
+```
+
+### DeploymentTargetType
+
+```typescript
+enum DeploymentTargetType {
+  bedrock = 0,
+  education = 1,
+  preview = 2
+}
+```
+
+### CreatorToolsEditPreference
+
+```typescript
+enum CreatorToolsEditPreference {
+  summarized = 0,
+  raw = 1,
+  editors = 2
+}
+```
+
+## See Also
+
+- [Project](/api/project) - Project management API
+- [ProjectItem](/api/project-item) - Individual project file management
+- [Utilities](/api/utilities) - Utility functions

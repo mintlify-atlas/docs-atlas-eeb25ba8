@@ -1,0 +1,226 @@
+---
+title: "Project Settings"
+description: "Configure project metadata and preferences"
+---
+
+## Overview
+
+Every Minecraft Creator Tools project stores configuration in an `IProjectData` interface. This metadata file controls project behavior, versioning, deployment, and editor preferences.
+
+## Configuration File
+
+Project settings are stored in a JSON file managed by the Carto system, typically outside your project folder in a preferences directory. You can access and modify these settings programmatically through the `Project` class.
+
+## Core Properties
+
+<ParamField path="name" type="string" required>
+  Internal project identifier (unique, lowercase, no spaces)
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  Human-readable project title displayed in the UI
+</ParamField>
+
+<ParamField path="shortName" type="string">
+  Abbreviated project name for compact displays
+</ParamField>
+
+<ParamField path="description" type="string" required>
+  Project description explaining its purpose
+</ParamField>
+
+<ParamField path="creator" type="string">
+  Author or organization name
+</ParamField>
+
+<ParamField path="defaultNamespace" type="string">
+  Default namespace for project identifiers (e.g., "mycompany")
+</ParamField>
+
+## Project Focus
+
+The `focus` property determines project type and available features:
+
+<ParamField path="focus" type="ProjectFocus" required>
+  Project focus type:
+  - `general` (0) - Standard add-on project
+  - `gameTests` (1) - Game test focused project
+  - `world` (2) - World template project
+  - `focusedCodeSnippet` (3) - Code snippet/example
+  - `editorExtension` (4) - Editor extension project
+</ParamField>
+
+## Script Configuration
+
+<ParamField path="preferredScriptLanguage" type="ProjectScriptLanguage">
+  Preferred scripting language:
+  - `javaScript` (0) - JavaScript
+  - `typeScript` (1) - TypeScript
+</ParamField>
+
+<ParamField path="scriptVersion" type="ProjectScriptVersion">
+  Script API version:
+  - `latestStable` (0) - Latest stable release
+  - `stable10` (1) - Minecraft 1.0 stable
+  - `latestBeta` (999) - Latest beta/preview
+</ParamField>
+
+<ParamField path="scriptEntryPoint" type="string">
+  Main script file path (e.g., "scripts/main.js")
+</ParamField>
+
+## Versioning
+
+<ParamField path="versionMajor" type="number">
+  Major version number (increments for breaking changes)
+</ParamField>
+
+<ParamField path="versionMinor" type="number">
+  Minor version number (increments for new features)
+</ParamField>
+
+<ParamField path="versionPatch" type="number">
+  Patch version number (increments for bug fixes)
+</ParamField>
+
+## Deployment Settings
+
+<ParamField path="autoDeploymentMode" type="number">
+  Automatic deployment mode:
+  - `0` - Off (manual deployment only)
+  - `1` - On save (deploy when project saves)
+  - `2` - On change (deploy when files change)
+</ParamField>
+
+<ParamField path="track" type="MinecraftTrack">
+  Target Minecraft version:
+  - `main` - Stable/Release version
+  - `preview` - Beta/Preview version
+</ParamField>
+
+## World Settings
+
+<ParamField path="usesCustomWorldSettings" type="boolean">
+  Whether project uses custom world settings
+</ParamField>
+
+<ParamField path="worldSettings" type="IWorldSettings">
+  Runtime world configuration (spawn point, game rules, etc.)
+</ParamField>
+
+<ParamField path="editorWorldSettings" type="IWorldSettings">
+  Editor-specific world settings for testing
+</ParamField>
+
+## Editor Preferences
+
+<ParamField path="editPreference" type="ProjectEditPreference">
+  Default editing mode:
+  - `default` (0) - Standard editing
+  - `summarized` (1) - Simplified view
+  - `editors` (2) - Advanced editors
+  - `raw` (3) - Raw JSON editing
+</ParamField>
+
+<ParamField path="showHiddenItems" type="boolean">
+  Display hidden/system files in project tree
+</ParamField>
+
+<ParamField path="showFunctions" type="boolean">
+  Display function files in project tree
+</ParamField>
+
+<ParamField path="showAssets" type="boolean">
+  Display asset files (images, audio) in project tree
+</ParamField>
+
+<ParamField path="showTypes" type="boolean">
+  Display TypeScript type definition files
+</ParamField>
+
+## GitHub Integration
+
+<ParamField path="gitHubOwner" type="string">
+  GitHub repository owner (username or organization)
+</ParamField>
+
+<ParamField path="gitHubRepoName" type="string">
+  GitHub repository name
+</ParamField>
+
+<ParamField path="gitHubBranch" type="string">
+  Git branch name (e.g., "main", "develop")
+</ParamField>
+
+<ParamField path="gitHubFolder" type="string">
+  Subfolder within repository containing the project
+</ParamField>
+
+## Example Configuration
+
+```json
+{
+  "name": "my-addon",
+  "title": "My Amazing Add-on",
+  "description": "A custom behavior and resource pack",
+  "creator": "YourName",
+  "defaultNamespace": "mycompany",
+  "focus": 0,
+  "editPreference": 0,
+  "preferredScriptLanguage": 1,
+  "scriptVersion": 0,
+  "versionMajor": 1,
+  "versionMinor": 0,
+  "versionPatch": 0,
+  "track": "main",
+  "autoDeploymentMode": 1,
+  "showHiddenItems": false,
+  "showFunctions": true,
+  "showAssets": true,
+  "storageBasePath": "/projects/my-addon",
+  "dataType": 0,
+  "variants": {}
+}
+```
+
+## Programmatic Access
+
+Access project settings through the `Project` class:
+
+```typescript
+import { Project } from '@minecraft/creator-tools';
+
+// Load project
+const project = await Project.loadFromFolder(storage, folder);
+
+// Read settings
+console.log(project.title);
+console.log(project.versionMajor, project.versionMinor, project.versionPatch);
+
+// Modify settings
+project.title = "Updated Title";
+project.versionPatch++;
+
+// Save changes
+await project.save();
+```
+
+## Best Practices
+
+<Tip>
+  Use semantic versioning (major.minor.patch) to track breaking changes, new features, and bug fixes.
+</Tip>
+
+<Note>
+  The `defaultNamespace` should be unique to avoid identifier conflicts with other add-ons.
+</Note>
+
+<Warning>
+  Changing `focus` after project creation may cause validation errors if project structure doesn't match the new focus type.
+</Warning>
+
+## Related
+
+- [World Settings](/api/world/level-dat) - Configure world properties
+- [Project API](/api/project) - Programmatic project management
+- [Validation Suites](/config/validation-suites) - Configure validation behavior

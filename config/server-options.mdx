@@ -1,0 +1,300 @@
+---
+title: "Server Options"
+description: "Configure the local development server"
+---
+
+## Overview
+
+Minecraft Creator Tools includes a local web server for testing and collaboration. The server provides a web interface for validation, project browsing, and team development.
+
+## Starting the Server
+
+Basic server start:
+
+```bash
+mct serve -i ./my-project
+```
+
+By default, the server starts on `http://localhost:8080`.
+
+## Server Features
+
+Control which features are enabled with the `--server-features` flag:
+
+<Tabs>
+  <Tab title="All Features">
+    ```bash
+    mct serve -i ./my-project --server-features all
+    ```
+    
+    Enables all server capabilities:
+    - Web-based validation interface
+    - Project file browsing and editing
+    - Real-time collaboration features
+    - Asset preview and management
+    - Dedicated server integration
+  </Tab>
+  
+  <Tab title="Web Services">
+    ```bash
+    mct serve -i ./my-project --server-features allwebservices
+    ```
+    
+    Web features only (no dedicated server):
+    - Validation interface
+    - File browsing
+    - Asset management
+  </Tab>
+  
+  <Tab title="Basic Services">
+    ```bash
+    mct serve -i ./my-project --server-features basicwebservices
+    ```
+    
+    Minimal feature set:
+    - Read-only validation
+    - Limited file browsing
+  </Tab>
+  
+  <Tab title="Dedicated Server">
+    ```bash
+    mct serve -i ./my-project --server-features dedicatedserver
+    ```
+    
+    Minecraft dedicated server management only.
+  </Tab>
+</Tabs>
+
+## Port Configuration
+
+<ParamField path="--server-port" type="number" default="8080">
+  HTTP port for the web interface
+</ParamField>
+
+```bash
+mct serve -i ./my-project --server-port 3000
+```
+
+<Warning>
+  Ensure the port is not already in use by another application.
+</Warning>
+
+## Access Control
+
+Protect your server with passcodes:
+
+### Admin Access
+
+<ParamField path="--server-admin-passcode" type="string">
+  Full administrative access (read/write/deploy)
+</ParamField>
+
+```bash
+mct serve -i ./my-project --server-admin-passcode "secretpass123"
+```
+
+### Display Read-Only Access
+
+<ParamField path="--server-display-readonly-passcode" type="string">
+  View-only access with limited features
+</ParamField>
+
+```bash
+mct serve -i ./my-project --server-display-readonly-passcode "viewonly"
+```
+
+### Full Read-Only Access
+
+<ParamField path="--server-full-readonly-passcode" type="string">
+  Read-only access to all project data
+</ParamField>
+
+### Update State Access
+
+<ParamField path="--server-update-state-passcode" type="string">
+  Allow updating project state (validation, builds) but not source files
+</ParamField>
+
+## Server Metadata
+
+<ParamField path="--server-title" type="string">
+  Display name for the server in the web UI
+</ParamField>
+
+<ParamField path="--server-domain-name" type="string">
+  Public domain name for external access
+</ParamField>
+
+<ParamField path="--server-motd" type="string">
+  Message of the day shown to connecting users
+</ParamField>
+
+```bash
+mct serve -i ./my-project \
+  --server-title "Team Dev Server" \
+  --server-domain-name "dev.myproject.com" \
+  --server-motd "Welcome to the development server!"
+```
+
+## Run Once Mode
+
+<ParamField path="--server-run-once" type="boolean">
+  Start server, perform operation, then exit automatically
+</ParamField>
+
+```bash
+mct serve -i ./my-project --server-run-once
+```
+
+Useful for automated builds and CI/CD pipelines.
+
+## Web Interface Endpoints
+
+Once running, the server exposes:
+
+### Validation Interface
+
+```
+http://localhost:8080/validate
+```
+
+Web-based validation runner with interactive results.
+
+### Project Browser
+
+```
+http://localhost:8080/browse
+```
+
+Browse project files and folder structure.
+
+### API Endpoints
+
+```
+http://localhost:8080/api/validate
+http://localhost:8080/api/files
+http://localhost:8080/api/deploy
+```
+
+RESTful API for programmatic access.
+
+## Example Configurations
+
+### Development Server (Local)
+
+```bash
+mct serve -i ./my-project \
+  --server-port 8080 \
+  --server-features allwebservices \
+  --server-title "Local Dev"
+```
+
+### Team Server (Shared)
+
+```bash
+mct serve -i ./shared-project \
+  --server-port 8080 \
+  --server-features all \
+  --server-title "Team Development Server" \
+  --server-admin-passcode "admin123" \
+  --server-full-readonly-passcode "readonly" \
+  --server-motd "Development server - main branch"
+```
+
+### CI/CD Server (Automated)
+
+```bash
+mct serve -i ./build-output \
+  --server-port 8080 \
+  --server-features basicwebservices \
+  --server-run-once \
+  --server-title "Build Server"
+```
+
+## Security Best Practices
+
+<Warning>
+  Always use passcodes when exposing the server beyond localhost.
+</Warning>
+
+<Tip>
+  Use environment variables for passcodes in CI/CD:
+  
+  ```bash
+  mct serve -i ./my-project \
+    --server-admin-passcode "$SERVER_ADMIN_PASS"
+  ```
+</Tip>
+
+<Note>
+  The server is designed for development and testing. For production deployments, consider additional security measures like reverse proxies, SSL/TLS, and firewall rules.
+</Note>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Port already in use">
+    **Error**: `EADDRINUSE: address already in use`
+    
+    **Solution**: Change the port or stop the conflicting process:
+    ```bash
+    mct serve -i ./my-project --server-port 8081
+    ```
+  </Accordion>
+  
+  <Accordion title="Cannot connect to server">
+    **Problem**: Server starts but cannot access web interface
+    
+    **Solutions**:
+    - Check firewall rules allow the port
+    - Verify server is running: `netstat -an | grep 8080`
+    - Try accessing via `http://127.0.0.1:8080` instead of `localhost`
+  </Accordion>
+  
+  <Accordion title="Passcode not working">
+    **Problem**: Passcode rejected by server
+    
+    **Solutions**:
+    - Ensure passcode is quoted if it contains special characters
+    - Check for typos in passcode
+    - Restart server after changing passcode
+  </Accordion>
+</AccordionGroup>
+
+## Integration Examples
+
+### Docker Deployment
+
+```dockerfile Dockerfile
+FROM node:18
+
+RUN npm install -g @minecraft/creator-tools
+
+WORKDIR /app
+COPY . .
+
+EXPOSE 8080
+
+CMD ["mct", "serve", "-i", ".", "--server-features", "allwebservices"]
+```
+
+### Nginx Reverse Proxy
+
+```nginx
+server {
+    listen 80;
+    server_name dev.myproject.com;
+    
+    location / {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+
+## Related
+
+- [CLI Serve Command](/cli/serve) - Full command reference
+- [Testing Locally](/guides/testing-locally) - Development workflows
+- [ServerManager API](/api/utilities) - Programmatic server control

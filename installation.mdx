@@ -1,0 +1,204 @@
+---
+title: Installation
+description: Install Minecraft Creator Tools on your system
+---
+
+Minecraft Creator Tools is available as both a command-line tool and a web application. This guide covers installing the CLI tool.
+
+## System Requirements
+
+<CardGroup cols={2}>
+  <Card title="Node.js" icon="node">
+    Latest LTS version recommended
+  </Card>
+  <Card title="NPM" icon="box">
+    Comes bundled with Node.js
+  </Card>
+</CardGroup>
+
+<Note>
+  Download Node.js from [nodejs.org](https://nodejs.org/). The installer includes npm (Node Package Manager).
+</Note>
+
+## Installation Methods
+
+<Tabs>
+  <Tab title="NPX (Recommended)">
+    Run Minecraft Creator Tools directly without installation:
+
+    ```bash
+    npx mct
+    ```
+
+    This method:
+    - Doesn't require explicit installation
+    - Always uses the latest version
+    - Perfect for one-off commands
+
+    <Tip>
+      NPX automatically downloads and runs the latest version of `@minecraft/creator-tools` from NPM.
+    </Tip>
+  </Tab>
+
+  <Tab title="Global Installation">
+    Install globally to use `mct` from anywhere:
+
+    ```bash
+    npm install -g @minecraft/creator-tools
+    ```
+
+    After installation, run commands directly:
+
+    ```bash
+    mct validate -i ./my-addon
+    mct create
+    ```
+
+    <Note>
+      Global installation makes the `mct` command available system-wide.
+    </Note>
+  </Tab>
+
+  <Tab title="Local Installation">
+    Install as a project dependency:
+
+    ```bash
+    npm install @minecraft/creator-tools
+    ```
+
+    Run using npm scripts in `package.json`:
+
+    ```json package.json
+    {
+      "scripts": {
+        "validate": "mct validate -i ./",
+        "create": "mct create"
+      }
+    }
+    ```
+
+    Then execute:
+
+    ```bash
+    npm run validate
+    npm run create
+    ```
+  </Tab>
+</Tabs>
+
+## PowerShell Configuration (Windows)
+
+If you're using PowerShell on Windows, you may need to adjust execution policies for remote signed scripts.
+
+<Warning>
+  Only change execution policy if you understand the security implications. This allows PowerShell scripts to run on your system.
+</Warning>
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+## Verify Installation
+
+Confirm the installation by running:
+
+<CodeGroup>
+```bash NPX
+npx mct
+```
+
+```bash Global
+mct
+```
+</CodeGroup>
+
+You should see output similar to:
+
+```bash
+┌─────┐
+│ ▄ ▄ │ Minecraft Creator Tools (preview) command line
+│ ┏▀┓ │ See https://mctools.dev/ for more info.
+└─────┘
+
+Usage: mct [options] [command]
+
+Minecraft Creator Tools v[version]
+
+Options:
+  -i, --input-folder [path to folder]     Path to the input folder
+  -o, --output-folder <path to folder>    Path to the output project folder
+  -show, --display-only                   Show messages vs. output report files
+  -lv, --log-verbose                      Show verbose log messages
+  -h, --help                              Display help for command
+
+Commands:
+  validate [suite] [exclusions]           Validate the current project
+  create [name] [template] [creator]      Creates a new Minecraft project
+  deploy <mode>                           Copies Minecraft files to destination
+  info                                    Displays project information
+  ...
+```
+
+## Web Application
+
+Alternatively, use Minecraft Creator Tools online without any installation:
+
+<Card title="MCTools.dev" icon="globe" href="https://mctools.dev">
+  Access the web-based version with full validation, editing, and project management features.
+</Card>
+
+## Package Information
+
+<CardGroup cols={2}>
+  <Card title="NPM Package" icon="npm" href="https://www.npmjs.com/package/@minecraft/creator-tools">
+    View package details and version history
+  </Card>
+  <Card title="GitHub Repository" icon="github" href="https://aka.ms/mcthomepage">
+    Source code and issue tracking
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Command not found after global install">
+    1. Restart your terminal/command prompt
+    2. Verify npm's global bin directory is in your PATH:
+       ```bash
+       npm config get prefix
+       ```
+    3. Add the bin directory to your system PATH if needed
+  </Accordion>
+
+  <Accordion title="Permission errors on macOS/Linux">
+    If you encounter permission errors during global installation:
+
+    ```bash
+    sudo npm install -g @minecraft/creator-tools
+    ```
+
+    Or configure npm to install packages in your home directory:
+    ```bash
+    npm config set prefix ~/.npm-global
+    export PATH=~/.npm-global/bin:$PATH
+    ```
+  </Accordion>
+
+  <Accordion title="PowerShell execution policy errors">
+    If you see errors about script execution:
+    1. Open PowerShell as Administrator
+    2. Run the Set-ExecutionPolicy command shown above
+    3. Restart your terminal
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Create your first project and run validation
+  </Card>
+  <Card title="CLI Reference" icon="terminal" href="/cli/overview">
+    Explore all available commands
+  </Card>
+</CardGroup>
